@@ -1,0 +1,15 @@
+# Зависимости
+node_modules/
+dist/
+
+# Env файлы с секретами
+.env
+*.env.local
+
+# Системное
+.DS_Store
+.idea/
+
+# Логи
+*.log
+npm-debug.log*
