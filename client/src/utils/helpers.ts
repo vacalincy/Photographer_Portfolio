@@ -1,27 +1,13 @@
-/**
- * Форматирует email для отображения (убирает лишние пробелы, lowercase)
- */
+export const pad2 = (n: number): string => String(n).padStart(2, '0')
+
+export const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value))
+
 export const formatEmail = (email: string): string => email.trim().toLowerCase()
 
-/**
- * Обрезает текст до нужной длины с многоточием
- */
-export const truncateText = (text: string, maxLength: number): string => {
-  if (text.length <= maxLength) return text
-  return `${text.slice(0, maxLength).trimEnd()}...`
-}
+export const isValidEmail = (email: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
-/**
- * Проверяет, является ли строка валидным email
- */
-export const isValidEmail = (email: string): boolean => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-}
-
-/**
- * Плавный скролл к секции по id
- */
 export const scrollToSection = (id: string): void => {
-  const element = document.getElementById(id)
-  element?.scrollIntoView({ behavior: 'smooth' })
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }

@@ -2,18 +2,346 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --canvas: #0d0d0d;
+  --surface: #0d0d0d;
+  --paper: #f4f4f2;
+  --ink: #0d0d0d;
+  --muted: #9a9aa0;
+  --accent: #e5484d;
+
+  /* Единые кривые анимации (Emil Kowalski design-eng) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
+    background-color: var(--canvas);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
-    @apply bg-stone-950 text-stone-100 antialiased;
+    @apply bg-canvas font-sans text-paper antialiased;
+    font-weight: 400;
+    overflow-x: clip;
+    overscroll-behavior: none;
+  }
+
+  /* Убираем задержку 300ms и случайное выделение текста на кнопках */
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  ::selection {
+    background: #f4f4f2;
+    color: #0d0d0d;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f4f4f2;
+    outline-offset: 3px;
   }
 }
 
-@layer utilities {
-  .section-padding {
-    @apply px-6 py-20 md:px-12 lg:px-24;
+@layer components {
+  .eyebrow {
+    @apply font-sans text-[10px] font-medium uppercase tracking-hud tabular-nums md:text-[11px];
+  }
+
+  /* Тактильный отклик нажатия для интерактивных элементов */
+  .pressable {
+    transition:
+      transform 150ms var(--ease-out),
+      background-color 200ms ease,
+      color 200ms ease,
+      opacity 200ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Мягкие поля без подчёркивающих линий и рамок; >=16px предотвращает iOS-зум */
+  .field-soft {
+    @apply w-full rounded-md border-0 bg-white/[0.035] px-4 py-3.5 font-sans text-base font-normal text-paper placeholder:text-paper/35;
+    font-size: max(1rem, 1em);
+    min-height: 50px;
+    transition:
+      background-color 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out);
+  }
+  .field-soft:focus {
+    outline: none;
+    background-color: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.22);
+  }
+  .field-soft:user-invalid {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .field-soft:-webkit-autofill {
+    -webkit-text-fill-color: #f4f4f2;
+    box-shadow: 0 0 0 1000px #141414 inset;
+  }
+
+  /* Адаптированная кнопка отправки из Uiverse (gharsh11032000_loud-chicken-53) */
+  .uiverse-cta-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 14px 40px;
+    border: 0;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #f4f4f2;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      transform 150ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out),
+      opacity 200ms ease;
+  }
+
+  .uiverse-cta-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .uiverse-cta-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .uiverse-cta-btn .circle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 260px;
+    height: 260px;
+    border-radius: 9999px;
+    background-color: #f4f4f2;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.08);
+    transition:
+      transform 550ms var(--ease-out),
+      opacity 400ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .uiverse-cta-btn .text {
+    position: relative;
+    z-index: 2;
+    transform: translateX(-10px);
+    transition:
+      transform 450ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+
+  .uiverse-cta-btn svg {
+    position: absolute;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    transition:
+      transform 450ms var(--ease-out),
+      opacity 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+
+  .uiverse-cta-btn .arr-1 {
+    right: 18px;
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  .uiverse-cta-btn .arr-2 {
+    left: 18px;
+    transform: translateX(-44px);
+    opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .uiverse-cta-btn:hover:not(:disabled) {
+      color: #0d0d0d;
+    }
+
+    .uiverse-cta-btn:hover:not(:disabled) .circle {
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 1;
+    }
+
+    .uiverse-cta-btn:hover:not(:disabled) .arr-1 {
+      transform: translateX(44px);
+      opacity: 0;
+    }
+
+    .uiverse-cta-btn:hover:not(:disabled) .arr-2 {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .uiverse-cta-btn:hover:not(:disabled) .text {
+      transform: translateX(10px);
+    }
+  }
+
+  /* Адаптированная кнопка Back to Top из Uiverse (vinodjangid07_afraid-falcon-17) под графитовый футер */
+  .uiverse-top-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 0;
+    color: #f4f4f2;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+      width 320ms var(--ease-out),
+      background-color 320ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
+
+  .uiverse-top-btn:active {
+    transform: scale(0.97);
+  }
+
+  .uiverse-top-btn .uiverse-top-icon {
+    width: 12px;
+    height: 14px;
+    fill: #f4f4f2;
+    transition:
+      transform 320ms var(--ease-out),
+      opacity 250ms var(--ease-out);
+  }
+
+  .uiverse-top-btn .uiverse-top-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: #0d0d0d;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      transform 320ms var(--ease-out),
+      opacity 250ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .uiverse-top-btn:hover {
+      width: 144px;
+      background-color: #f4f4f2;
+    }
+
+    .uiverse-top-btn:hover .uiverse-top-icon {
+      transform: translateY(-220%);
+      opacity: 0;
+    }
+
+    .uiverse-top-btn:hover .uiverse-top-label {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+}
+
+/* Прогрессивная CSS-анимация карточек горизонтальной карусели (modern-web-guidance: carousel-slide-effects) */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .archive-snap-card {
+      animation: archive-card-in linear both;
+      animation-timeline: view(inline);
+      animation-range: entry 0% cover 22%;
+    }
+
+    @keyframes archive-card-in {
+      from {
+        opacity: 0.55;
+        transform: scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Полностью скрываем системный курсор на десктопе и анимируем вращение/пульсацию точек */
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kate-cursor-pulse {
+    animation: kate-pulse 2.6s ease-in-out infinite;
+  }
+  .kate-cursor-spin-cw {
+    animation: kate-spin-cw 22s linear infinite;
+  }
+  .kate-cursor-spin-ccw {
+    animation: kate-spin-ccw 15s linear infinite;
+  }
+
+  @keyframes kate-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.09);
+    }
+  }
+
+  @keyframes kate-spin-cw {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes kate-spin-ccw {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
   }
 }
