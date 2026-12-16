@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { PHOTOS, SECTION_IDS } from '@/constants'
+import { IMAGES, PHOTOS, SECTION_IDS } from '@/constants'
 import type { GalleryPhoto } from '@/types'
 
 type ParallaxColumnsProps = {
@@ -60,8 +60,31 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
       ref={containerRef}
       id={SECTION_IDS.parallax}
       aria-labelledby="perspectives-heading"
-      className="overflow-hidden bg-canvas py-28 text-paper md:py-44"
+      className="relative overflow-hidden py-28 text-paper md:py-44"
     >
+      {/* Стационарные вертикальные зоны ambient-фона по рядам галереи (без джиттера параллакса) */}
+      <div
+        aria-hidden="true"
+        data-ambient-zone="true"
+        data-ambient-src={IMAGES.gallery.creative02.src}
+        data-ambient-position="50% 26%"
+        className="pointer-events-none absolute inset-x-0 top-[22%] h-px"
+      />
+      <div
+        aria-hidden="true"
+        data-ambient-zone="true"
+        data-ambient-src={IMAGES.gallery.portrait02.src}
+        data-ambient-mono="true"
+        data-ambient-position="50% 28%"
+        className="pointer-events-none absolute inset-x-0 top-[53%] h-px"
+      />
+      <div
+        aria-hidden="true"
+        data-ambient-zone="true"
+        data-ambient-src={IMAGES.gallery.landscape02.src}
+        data-ambient-position="50% 50%"
+        className="pointer-events-none absolute inset-x-0 top-[84%] h-px"
+      />
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <div className="mb-14 text-center md:mb-24">
           <h2
@@ -83,7 +106,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
               type="button"
               onClick={() => handleOpen(photo)}
               aria-label={`Open ${photo.title}`}
-              className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas text-left"
+              className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
             >
               <img
                 src={photo.src}
@@ -113,7 +136,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                   type="button"
                   onClick={() => handleOpen(photo)}
                   aria-label={`Open ${photo.title}`}
-                  className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas text-left"
+                  className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
                 >
                   <img
                     src={photo.src}

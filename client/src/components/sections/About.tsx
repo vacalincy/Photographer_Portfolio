@@ -23,12 +23,17 @@ export default function About() {
     <section
       id={SECTION_IDS.about}
       aria-labelledby="about-heading"
-      className="scroll-mt-24 bg-canvas px-6 py-24 text-paper md:px-12 md:py-36"
+      className="scroll-mt-24 px-6 py-24 text-paper md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
           <motion.div {...reveal(0)} className="md:col-span-5">
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-none bg-canvas">
+            <div
+              data-ambient-zone="true"
+              data-ambient-src={IMAGES.gallery.portrait01.src}
+              data-ambient-mono="true"
+              className="aspect-[4/5] w-full overflow-hidden rounded-none bg-canvas/40"
+            >
               <img
                 src={IMAGES.gallery.portrait01.src}
                 alt={`${SITE.name} — monochrome portrait study`}

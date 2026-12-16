@@ -31,7 +31,7 @@ export default function Contact() {
     <section
       id={SECTION_IDS.contact}
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 bg-canvas px-6 py-24 text-white md:px-12 md:py-36"
+      className="scroll-mt-20 px-6 py-24 text-white md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="grid gap-14 md:grid-cols-12 md:gap-16">

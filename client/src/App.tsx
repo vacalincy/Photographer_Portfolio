@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
@@ -7,10 +7,12 @@ import About from '@/components/sections/About'
 import ParallaxColumns from '@/components/sections/ParallaxColumns'
 import Process from '@/components/sections/Process'
 import Contact from '@/components/sections/Contact'
+import CategoryGalleryPage from '@/components/sections/CategoryGalleryPage'
 import SeriesLightbox from '@/components/sections/SeriesLightbox'
 import LongExposureCursor from '@/components/ui/LongExposureCursor'
-import { PHOTOS, SECTION_IDS } from '@/constants'
-import type { GalleryPhoto } from '@/types'
+import AmbientBackdrop from '@/components/ui/AmbientBackdrop'
+import { FEATURED_SERIES, PHOTOS, SECTION_IDS } from '@/constants'
+import type { GalleryPhoto, SeriesId } from '@/types'
 
 type LightboxState = {
   open: boolean
@@ -20,6 +22,7 @@ type LightboxState = {
 }
 
 export default function App() {
+  const [activeSeriesId, setActiveSeriesId] = useState<SeriesId | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState>({
     open: false,
     photos: PHOTOS,
@@ -27,12 +30,58 @@ export default function App() {
     title: 'Portfolio',
   })
 
+  // Синхронизация с кнопкой «Назад» в браузере
+  useEffect(() => {
+    const syncFromHash = () => {
+      const match = window.location.hash.match(/^#\/series\/([a-z-]+)$/)
+      if (match) {
+        const found = FEATURED_SERIES.find((s) => s.id === match[1])
+        setActiveSeriesId(found ? found.id : null)
+      } else {
+        setActiveSeriesId(null)
+      }
+    }
+    syncFromHash()
+    window.addEventListener('popstate', syncFromHash)
+    return () => window.removeEventListener('popstate', syncFromHash)
+  }, [])
+
+  const openSeriesPage = (seriesId: SeriesId) => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+    setActiveSeriesId(seriesId)
+    window.history.pushState({ seriesId }, '', `#/series/${seriesId}`)
+  }
+
+  const closeSeriesPage = (scrollToId?: string) => {
+    setActiveSeriesId(null)
+    if (window.location.hash.startsWith('#/series/')) {
+      window.history.pushState({}, '', window.location.pathname)
+    }
+    if (scrollToId) {
+      requestAnimationFrame(() => {
+        document.getElementById(scrollToId)?.scrollIntoView({ behavior: 'smooth' })
+      })
+    }
+  }
+
   const openLightbox = (photos: GalleryPhoto[], index: number, title: string) => {
     setLightbox({ open: true, photos, index, title })
   }
 
+  const activeSeries = activeSeriesId
+    ? FEATURED_SERIES.find((s) => s.id === activeSeriesId) ?? null
+    : null
+
+  const activeSeriesPhotos = activeSeries
+    ? activeSeries.photoIds
+        .map((id) => PHOTOS.find((p) => p.id === id))
+        .filter((p): p is GalleryPhoto => p !== undefined)
+    : []
+
   return (
-    <div className="min-h-screen bg-canvas text-paper">
+    <div className="relative min-h-screen bg-canvas text-paper">
+      <AmbientBackdrop routeKey={activeSeriesId ?? 'home'} />
+
       <a
         href={`#${SECTION_IDS.projects}`}
         className="eyebrow sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
@@ -40,18 +89,31 @@ export default function App() {
         Skip to projects
       </a>
 
-      <Navbar />
+      <Navbar onNavigateSection={(id) => closeSeriesPage(id)} />
 
-      <main>
-        <Hero />
-        <ProjectsStack onOpenSeries={openLightbox} />
-        <About />
-        <ParallaxColumns onOpenPhoto={openLightbox} />
-        <Process />
-        <Contact />
+      <main className="relative z-10">
+        {activeSeries ? (
+          <CategoryGalleryPage
+            series={activeSeries}
+            photos={activeSeriesPhotos}
+            onBack={() => closeSeriesPage(SECTION_IDS.projects)}
+            onOpenLightbox={openLightbox}
+          />
+        ) : (
+          <>
+            <Hero />
+            <ProjectsStack onOpenSeries={(series) => openSeriesPage(series.id)} />
+            <About />
+            <ParallaxColumns onOpenPhoto={openLightbox} />
+            <Process />
+            <Contact />
+          </>
+        )}
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer onNavigateSection={(id) => closeSeriesPage(id)} />
+      </div>
 
       <SeriesLightbox
         isOpen={lightbox.open}

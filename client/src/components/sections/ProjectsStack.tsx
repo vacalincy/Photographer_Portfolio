@@ -1,17 +1,19 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { EASE_OUT, FEATURED_SERIES, PHOTOS, SECTION_IDS } from '@/constants'
-import type { FeaturedSeries, GalleryPhoto } from '@/types'
+import { EASE_OUT, FEATURED_SERIES, SECTION_IDS } from '@/constants'
+import type { FeaturedSeries } from '@/types'
 
 type ProjectsStackProps = {
-  onOpenSeries: (photos: GalleryPhoto[], initialIndex: number, title: string) => void
+  onOpenSeries: (series: FeaturedSeries) => void
 }
 
 function SeriesBand({
   series,
+  isLast,
   onOpen,
 }: {
   series: FeaturedSeries
+  isLast: boolean
   onOpen: () => void
 }) {
   const reduced = Boolean(useReducedMotion())
@@ -29,6 +31,10 @@ function SeriesBand({
   return (
     <article
       ref={bandRef}
+      data-ambient-zone={isLast ? 'true' : undefined}
+      data-ambient-src={isLast ? series.cover : undefined}
+      data-ambient-mono={isLast && series.mono ? 'true' : undefined}
+      data-ambient-position={isLast ? (series.position ?? '50% 50%') : undefined}
       className="group relative h-[80svh] min-h-[520px] w-full overflow-hidden rounded-none bg-canvas md:h-[92svh]"
     >
       <motion.div
@@ -51,6 +57,13 @@ function SeriesBand({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/30 transition-colors duration-500 group-hover:bg-[#0D0D0D]/20"
       />
+
+      {isLast && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#0D0D0D]/70"
+        />
+      )}
 
       {/* Бесшовный кликабельный слой с встречным ходом типографики */}
       <button
@@ -81,20 +94,15 @@ function SeriesBand({
 
 export default function ProjectsStack({ onOpenSeries }: ProjectsStackProps) {
   return (
-    <section id={SECTION_IDS.projects} aria-label="Photography series" className="w-full bg-canvas">
-      {FEATURED_SERIES.map((series) => {
-        const seriesPhotos = series.photoIds
-          .map((id) => PHOTOS.find((p) => p.id === id))
-          .filter((p): p is GalleryPhoto => p !== undefined)
-
-        return (
-          <SeriesBand
-            key={series.id}
-            series={series}
-            onOpen={() => onOpenSeries(seriesPhotos, 0, series.title)}
-          />
-        )
-      })}
+    <section id={SECTION_IDS.projects} aria-label="Photography series" className="w-full">
+      {FEATURED_SERIES.map((series, idx) => (
+        <SeriesBand
+          key={series.id}
+          series={series}
+          isLast={idx === FEATURED_SERIES.length - 1}
+          onOpen={() => onOpenSeries(series)}
+        />
+      ))}
     </section>
   )
 }

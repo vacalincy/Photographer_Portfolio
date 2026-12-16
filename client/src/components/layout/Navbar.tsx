@@ -19,7 +19,11 @@ const MENU_ITEMS = [
   { label: 'Contact', href: `#${SECTION_IDS.contact}`, preview: IMAGES.gallery.landscape01.src },
 ] as const
 
-export default function Navbar() {
+type NavbarProps = {
+  onNavigateSection?: (id: string) => void
+}
+
+export default function Navbar({ onNavigateSection }: NavbarProps) {
   const reduced = Boolean(useReducedMotion())
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredPreview, setHoveredPreview] = useState<string>(MENU_ITEMS[0].preview)
@@ -47,6 +51,10 @@ export default function Navbar() {
   const scrollToHref = (href: string) => {
     closeMenu(false)
     const id = href.replace('#', '')
+    if (onNavigateSection) {
+      onNavigateSection(id)
+      return
+    }
     document.getElementById(id)?.scrollIntoView({
       behavior: reduced ? 'auto' : 'smooth',
     })

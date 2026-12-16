@@ -20,7 +20,11 @@ const FOOTER_RIGHT = [
   { label: 'Contact', href: `#${SECTION_IDS.contact}`, preview: IMAGES.gallery.landscape02.src },
 ] as const
 
-export default function Footer() {
+type FooterProps = {
+  onNavigateSection?: (id: string) => void
+}
+
+export default function Footer({ onNavigateSection }: FooterProps) {
   const reduced = Boolean(useReducedMotion())
   const containerRef = useRef<HTMLElement>(null)
   const [hoveredPreview, setHoveredPreview] = useState<string | null>(null)
@@ -54,6 +58,10 @@ export default function Footer() {
 
   const handleNavClick = (href: string) => {
     const id = href.replace('#', '')
+    if (onNavigateSection) {
+      onNavigateSection(id)
+      return
+    }
     document.getElementById(id)?.scrollIntoView({
       behavior: reduced ? 'auto' : 'smooth',
     })
@@ -64,7 +72,7 @@ export default function Footer() {
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => setHoveredPreview(null)}
-      className="relative overflow-x-clip bg-canvas px-6 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pt-16 text-paper md:px-12 md:py-24"
+      className="relative overflow-x-clip px-6 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pt-16 text-paper md:px-12 md:py-24"
     >
       <div className="mx-auto flex max-w-[1440px] flex-col items-center">
         {/* Симметричная 3-колоночная сетка: логотип M строго по центру оси */}

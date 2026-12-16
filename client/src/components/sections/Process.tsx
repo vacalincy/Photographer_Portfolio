@@ -25,7 +25,7 @@ export default function Process() {
     <section
       id={SECTION_IDS.process}
       aria-labelledby="process-heading"
-      className="scroll-mt-24 bg-canvas px-6 py-24 text-paper md:px-12 md:py-36"
+      className="scroll-mt-24 px-6 py-24 text-paper md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="text-center">
