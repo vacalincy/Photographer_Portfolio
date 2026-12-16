@@ -102,8 +102,8 @@ export default function App() {
         ) : (
           <>
             <Hero />
-            <ProjectsStack onOpenSeries={(series) => openSeriesPage(series.id)} />
             <About />
+            <ProjectsStack onOpenSeries={(series) => openSeriesPage(series.id)} />
             <ParallaxColumns onOpenPhoto={openLightbox} />
             <Process />
             <Contact />

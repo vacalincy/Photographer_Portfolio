@@ -1,8 +1,107 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { ABOUT_COPY, CONTACT, EASE_OUT, IMAGES, SECTION_IDS, SITE } from '@/constants'
+import { type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { EASE_OUT, IMAGES, SECTION_IDS, SITE } from "@/constants";
+
+type HighlightItem = {
+  title: string;
+  description: string;
+  icon: ReactNode;
+};
+
+const HIGHLIGHTS: readonly HighlightItem[] = [
+  {
+    title: "Linz & Travel",
+    description:
+      "Based in Linz, Austria, available for travel commissions by arrangement.",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="h-7 w-7 text-paper"
+      >
+        <path
+          d="M12 21s-6.5-5.6-6.5-11.2a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="12"
+          cy="9.8"
+          r="2.2"
+          stroke="currentColor"
+          strokeWidth="1.4"
+        />
+      </svg>
+    ),
+  },
+  {
+    title: "Portrait Photography",
+    description:
+      "Portrait photography focused on individuality, personality, and genuine expression. From natural portraits to creative concepts.",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="h-7 w-7 text-paper"
+      >
+        <path
+          d="M12 3.5l2.1 5.4 5.4 2.1-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1L12 3.5Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    title: "Personal Approach",
+    description:
+      "Every session starts with your ideas - planned or spontaneous, relaxed and shaped around you.",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="h-7 w-7 text-paper"
+      >
+        <circle cx="12" cy="8.5" r="3.2" stroke="currentColor" strokeWidth="1.4" />
+        <path
+          d="M5.5 19.5c.9-3.2 3.4-5 6.5-5s5.6 1.8 6.5 5"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    title: "Personal Pricing",
+    description:
+      "No fixed packages. Every shoot, timeline and travel plan is discussed personally.",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="h-7 w-7 text-paper"
+      >
+        <path
+          d="M12.5 3.8H6.2A2.4 2.4 0 0 0 3.8 6.2v6.3a2.4 2.4 0 0 0 .7 1.7l6.3 6.3a2.2 2.2 0 0 0 3.1 0l6.6-6.6a2.2 2.2 0 0 0 0-3.1l-6.3-6.3a2.4 2.4 0 0 0-1.7-.7Z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <circle cx="8.5" cy="8.5" r="1.1" fill="currentColor" />
+      </svg>
+    ),
+  },
+];
 
 export default function About() {
-  const reduced = Boolean(useReducedMotion())
+  const reduced = Boolean(useReducedMotion());
 
   const reveal = (delay = 0) =>
     reduced
@@ -13,11 +112,17 @@ export default function About() {
           transition: { duration: 0.2 },
         }
       : {
-          initial: { opacity: 0, y: 14 },
+          initial: { opacity: 0, y: 16 },
           whileInView: { opacity: 1, y: 0 },
           viewport: { once: true, amount: 0.08 },
-          transition: { duration: 0.48, delay, ease: EASE_OUT },
-        }
+          transition: { duration: 0.5, delay, ease: EASE_OUT },
+        };
+
+  const scrollToContact = () => {
+    document.getElementById(SECTION_IDS.contact)?.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
 
   return (
     <section
@@ -26,94 +131,95 @@ export default function About() {
       className="scroll-mt-24 px-6 py-24 text-paper md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
-        <div className="grid items-center gap-12 md:grid-cols-12 md:gap-16">
-          <motion.div {...reveal(0)} className="md:col-span-5">
+        {/* Верхний блок: имя, текст и pill-кнопка слева + реальный портрет Милана справа */}
+        <div className="grid items-start gap-12 md:grid-cols-12 md:gap-16">
+          <div className="order-2 md:order-1 md:col-span-7">
+            <motion.h2
+              id="about-heading"
+              {...reveal(0)}
+              className="text-balance font-serif text-[clamp(2.4rem,4.8vw,4.35rem)] font-semibold leading-[1.06] tracking-[-0.015em] text-paper"
+            >
+              {SITE.name}
+            </motion.h2>
+
+            <motion.div
+              {...reveal(0.06)}
+              className="mt-5 max-w-[54ch] space-y-4 text-pretty font-sans text-base font-light leading-[1.72] text-paper/75 md:text-[1.0625rem]"
+            >
+              <p>
+                I’m a Slovenian portrait photographer based in Linz, Austria. To
+                me, portraiture shouldn’t involve stiff poses - it should
+                capture who you really are when you’re relaxed.
+              </p>
+              <p>
+                That’s why I like to meet in person before the shoot: it lets me
+                learn what inspires you and shape the session around your
+                personality. Whether we plan every detail or keep things
+                spontaneous, I bring calm energy, reliability, and deep respect
+                for everyone’s time.
+              </p>
+            </motion.div>
+
+            <motion.div {...reveal(0.12)} className="mt-8">
+              <button
+                type="button"
+                onClick={scrollToContact}
+                className="uiverse-cta-btn eyebrow"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="arr-2">
+                  <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+                </svg>
+                <span className="text">Get in Touch</span>
+                <span aria-hidden="true" className="circle" />
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="arr-1">
+                  <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+                </svg>
+              </button>
+            </motion.div>
+          </div>
+
+          <motion.div
+            {...reveal(0.08)}
+            className="order-1 md:order-2 md:col-span-5 md:mt-1.5"
+          >
             <div
               data-ambient-zone="true"
-              data-ambient-src={IMAGES.gallery.portrait01.src}
+              data-ambient-src={IMAGES.sections.milanPortrait}
               data-ambient-mono="true"
-              className="aspect-[4/5] w-full overflow-hidden rounded-none bg-canvas/40"
+              className="mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] md:ml-auto md:mr-0"
             >
               <img
-                src={IMAGES.gallery.portrait01.src}
-                alt={`${SITE.name} — monochrome portrait study`}
+                src={IMAGES.sections.milanPortrait}
+                alt={`${SITE.name} portrait`}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-center grayscale"
+                className="h-full w-full object-cover"
               />
             </div>
           </motion.div>
+        </div>
 
-          <div className="md:col-span-7">
-            <motion.p
-              {...reveal(0.02)}
-              className="font-display text-xs font-light uppercase tracking-[0.26em] text-paper/55"
-            >
-              - About -
-            </motion.p>
-
-            <motion.h2
-              id="about-heading"
-              {...reveal(0.06)}
-              className="mt-5 font-display text-[clamp(2rem,4.4vw,3.9rem)] font-extralight leading-[1.08] tracking-[0.06em] text-paper"
-            >
-              “{ABOUT_COPY.statement}”
-            </motion.h2>
-
-            <motion.p
-              {...reveal(0.1)}
-              className="mt-7 font-sans text-lg font-light text-paper/90 md:text-xl"
-            >
-              {ABOUT_COPY.lead}
-            </motion.p>
-
-            <div className="mt-7 grid gap-6 md:grid-cols-2 md:gap-10">
-              {ABOUT_COPY.columns.map((text, idx) => (
-                <motion.p
-                  key={text}
-                  {...reveal(0.14 + idx * 0.04)}
-                  className="font-sans text-sm font-light leading-relaxed text-paper/65 md:text-base"
-                >
-                  {text}
-                </motion.p>
-              ))}
-            </div>
-
+        {/* Нижние 4 блока с минималистичными иконками (без полос, точек и рамок) */}
+        <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-12">
+          {HIGHLIGHTS.map((item, idx) => (
             <motion.div
-              {...reveal(0.2)}
-              className="mt-10 flex flex-wrap gap-x-10 gap-y-4 font-sans text-sm font-light text-paper/75"
+              key={item.title}
+              {...reveal(0.06 + idx * 0.05)}
+              className="group transition-transform duration-300 ease-out hover:-translate-y-0.5"
             >
-              <div>
-                <span className="block text-xs uppercase tracking-[0.16em] text-paper/40">
-                  Instagram
-                </span>
-                <a
-                  href={CONTACT.instagram.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-block text-paper transition-opacity duration-200 hover:opacity-75"
-                >
-                  {CONTACT.instagram.handle} ↗
-                </a>
+              <div className="mb-4 text-paper/85 transition-colors duration-300 group-hover:text-paper">
+                {item.icon}
               </div>
-              <div>
-                <span className="block text-xs uppercase tracking-[0.16em] text-paper/40">
-                  Focus
-                </span>
-                <span className="mt-1 block text-paper">
-                  Creative Portraits, Portraits &amp; Landscapes
-                </span>
-              </div>
-              <div>
-                <span className="block text-xs uppercase tracking-[0.16em] text-paper/40">
-                  Pricing
-                </span>
-                <span className="mt-1 block text-paper">Discussed personally</span>
-              </div>
+              <h3 className="font-serif text-xl font-semibold leading-snug text-paper">
+                {item.title}
+              </h3>
+              <p className="mt-2 font-sans text-sm font-light leading-relaxed text-paper/55">
+                {item.description}
+              </p>
             </motion.div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
-  )
+  );
 }

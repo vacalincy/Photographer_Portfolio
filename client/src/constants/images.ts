@@ -11,6 +11,9 @@ export const IMAGES = {
   hero: {
     main: '/images/hero/hero-main.jpg',
   },
+  sections: {
+    milanPortrait: '/images/sections/milan-portrait.png',
+  },
   gallery: {
     creative01: g('creative-01'),
     creative02: g('creative-02'),

@@ -9,10 +9,12 @@ type ProjectsStackProps = {
 
 function SeriesBand({
   series,
+  isAmbientAnchor,
   isLast,
   onOpen,
 }: {
   series: FeaturedSeries
+  isAmbientAnchor: boolean
   isLast: boolean
   onOpen: () => void
 }) {
@@ -31,10 +33,10 @@ function SeriesBand({
   return (
     <article
       ref={bandRef}
-      data-ambient-zone={isLast ? 'true' : undefined}
-      data-ambient-src={isLast ? series.cover : undefined}
-      data-ambient-mono={isLast && series.mono ? 'true' : undefined}
-      data-ambient-position={isLast ? (series.position ?? '50% 50%') : undefined}
+      data-ambient-zone={isAmbientAnchor ? 'true' : undefined}
+      data-ambient-src={isAmbientAnchor ? series.cover : undefined}
+      data-ambient-mono={isAmbientAnchor && series.mono ? 'true' : undefined}
+      data-ambient-position={isAmbientAnchor ? (series.position ?? '50% 50%') : undefined}
       className="group relative h-[80svh] min-h-[520px] w-full overflow-hidden rounded-none bg-canvas md:h-[92svh]"
     >
       <motion.div
@@ -99,6 +101,7 @@ export default function ProjectsStack({ onOpenSeries }: ProjectsStackProps) {
         <SeriesBand
           key={series.id}
           series={series}
+          isAmbientAnchor={idx === 0 || idx === FEATURED_SERIES.length - 1}
           isLast={idx === FEATURED_SERIES.length - 1}
           onOpen={() => onOpenSeries(series)}
         />
