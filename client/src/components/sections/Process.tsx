@@ -25,14 +25,14 @@ export default function Process() {
     <section
       id={SECTION_IDS.process}
       aria-labelledby="process-heading"
-      className="scroll-mt-24 px-6 py-24 text-paper md:px-12 md:py-36"
+      className="scroll-mt-24 px-6 pb-28 pt-40 text-paper md:px-12 md:pb-40 md:pt-56"
     >
       <div className="mx-auto max-w-[1440px]">
         <div className="text-center">
           <motion.h2
             id="process-heading"
             {...reveal(0)}
-            className="font-display text-[clamp(1.75rem,3.6vw,3rem)] font-extralight uppercase tracking-[0.22em] text-paper"
+            className="font-serif text-[clamp(2rem,4.4vw,3.6rem)] font-normal uppercase tracking-[0.04em] text-paper"
           >
             - The Process -
           </motion.h2>
@@ -55,7 +55,7 @@ export default function Process() {
                 {step.number}
               </span>
 
-              <h3 className="mt-5 font-display text-xl font-light uppercase tracking-[0.14em] text-paper md:text-2xl">
+              <h3 className="mt-5 font-serif text-xl font-normal uppercase tracking-[0.06em] text-paper md:text-2xl">
                 {step.title}
               </h3>
 

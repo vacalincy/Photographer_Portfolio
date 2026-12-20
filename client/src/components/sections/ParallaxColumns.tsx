@@ -89,12 +89,12 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
         <div className="mb-14 text-center md:mb-24">
           <h2
             id="perspectives-heading"
-            className="font-display text-[clamp(1.75rem,3.6vw,3rem)] font-extralight uppercase tracking-[0.22em] text-paper"
+            className="font-serif text-[clamp(2rem,4.4vw,3.6rem)] font-normal uppercase tracking-[0.04em] text-paper"
           >
-            - Perspectives -
+            Additional Work
           </h2>
           <p className="mx-auto mt-3 max-w-md font-sans text-sm font-light leading-relaxed text-paper/60">
-            Sculpted portraits, monochrome studies and quiet city horizons in motion.
+            Sports, movement, and candid frames beyond the main portrait series.
           </p>
         </div>
 

@@ -43,7 +43,7 @@ export default function Contact() {
               </p>
               <h2
                 id="contact-heading"
-                className="mt-5 font-display text-[clamp(1.9rem,4vw,3.4rem)] font-extralight leading-[1.08] tracking-[0.06em] text-white"
+                className="mt-5 font-serif text-[clamp(2.1rem,4.3vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.015em] text-white"
               >
                 Let’s discuss your idea &amp; pricing personally.
               </h2>

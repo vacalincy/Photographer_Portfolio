@@ -64,7 +64,7 @@ export default function Hero() {
             delay: reduced ? 0 : 0.08,
             ease: EASE_OUT,
           }}
-          className="font-sans text-[clamp(2.65rem,6.6vw,5.25rem)] font-normal leading-[1.03] tracking-[-0.02em] text-paper"
+          className="font-serif text-[clamp(2.85rem,7vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-paper"
         >
           {SITE.name}
         </motion.h1>
