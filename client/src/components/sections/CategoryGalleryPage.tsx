@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import SplitText from '@/components/ui/SplitText'
 import { EASE_OUT } from '@/constants'
 import type { FeaturedSeries, GalleryPhoto } from '@/types'
 
@@ -100,16 +101,16 @@ export default function CategoryGalleryPage({
           <span>Back</span>
         </button>
 
-        {/* Заголовок серии по центру */}
+        {/* Заголовок серии по центру с побуквенным проявлением */}
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center">
-          <motion.h1
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.2 : 0.55, ease: EASE_OUT }}
+          <SplitText
+            as="h1"
+            text={series.title}
+            trigger="mount"
+            delay={0.12}
+            stagger={0.024}
             className="max-w-5xl font-serif text-[clamp(2.1rem,6vw,6rem)] font-semibold uppercase leading-[1.136] text-paper"
-          >
-            {series.title}
-          </motion.h1>
+          />
         </div>
 
         {/* Нижний призыв SCROLL ∨ */}
@@ -139,8 +140,21 @@ export default function CategoryGalleryPage({
         className="mx-auto max-w-[1100px] px-6 py-20 md:px-12 md:py-28"
       >
         <div className="space-y-6 font-sans text-base font-light leading-relaxed text-paper/80 md:text-lg">
-          <p>{copy[0]}</p>
-          <p>{copy[1]}</p>
+          {copy.map((paragraph, idx) => (
+            <motion.p
+              key={idx}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{
+                duration: reduced ? 0.2 : 0.54,
+                delay: reduced ? 0 : idx * 0.1,
+                ease: EASE_OUT,
+              }}
+            >
+              {paragraph}
+            </motion.p>
+          ))}
         </div>
       </section>
 
@@ -185,7 +199,7 @@ export default function CategoryGalleryPage({
             const isRowAnchor = idx % 2 === 0
             const rowAmbientPhoto = idx === 0 ? (photos[1] ?? photo) : photo
             return (
-              <button
+              <motion.button
                 key={photo.id}
                 type="button"
                 onClick={() => onOpenLightbox(photos, idx, series.title)}
@@ -198,6 +212,22 @@ export default function CategoryGalleryPage({
                   isRowAnchor ? (rowAmbientPhoto.position ?? '50% 50%') : undefined
                 }
                 aria-label={`Inspect ${photo.alt}`}
+                initial={
+                  reduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, y: 28, scale: 0.965, filter: 'blur(6px)' }
+                }
+                whileInView={
+                  reduced
+                    ? { opacity: 1 }
+                    : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+                }
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{
+                  duration: reduced ? 0.2 : 0.65,
+                  delay: reduced ? 0 : (idx % 2) * 0.09,
+                  ease: EASE_OUT,
+                }}
                 className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
               >
                 <img
@@ -206,11 +236,21 @@ export default function CategoryGalleryPage({
                   loading="lazy"
                   decoding="async"
                   style={{ objectPosition: photo.position ?? '50% 50%' }}
-                  className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] ${
+                  className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] ${
                     photo.mono ? 'grayscale' : ''
                   }`}
                 />
-              </button>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/0 transition-colors duration-300 group-hover:bg-[#0D0D0D]/22"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between p-5 opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100">
+                  <span className="font-sans text-sm font-light text-paper">
+                    {photo.title}
+                  </span>
+                  <span className="eyebrow text-paper/80">View →</span>
+                </div>
+              </motion.button>
             )
           })}
         </div>

@@ -1,59 +1,68 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { IMAGES, PHOTOS, SECTION_IDS } from '@/constants'
-import type { GalleryPhoto } from '@/types'
+import { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
+import { IMAGES, PHOTOS, SECTION_IDS } from "@/constants";
+import type { GalleryPhoto } from "@/types";
 
 type ParallaxColumnsProps = {
-  onOpenPhoto: (photos: GalleryPhoto[], initialIndex: number, title: string) => void
-}
+  onOpenPhoto: (
+    photos: GalleryPhoto[],
+    initialIndex: number,
+    title: string,
+  ) => void;
+};
 
 const COLUMN_PHOTO_IDS = [
-  ['creative-01', 'portrait-02', 'landscape-01'],
-  ['creative-02', 'portrait-01', 'landscape-02'],
-  ['creative-03', 'portrait-03', 'landscape-04'],
-] as const
+  ["creative-01", "portrait-02", "landscape-01"],
+  ["creative-02", "portrait-01", "landscape-02"],
+  ["creative-03", "portrait-03", "landscape-04"],
+] as const;
 
 export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
-  const reduced = Boolean(useReducedMotion())
-  const containerRef = useRef<HTMLElement>(null)
-  const [isDesktop, setIsDesktop] = useState(false)
+  const reduced = Boolean(useReducedMotion());
+  const containerRef = useRef<HTMLElement>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    const sync = () => setIsDesktop(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start end', 'end start'],
-  })
+    offset: ["start end", "end start"],
+  });
 
   // Выраженный встречный ход 3 колонок на десктопе
-  const y1 = useTransform(scrollYProgress, [0, 1], [90, -190])
-  const y2 = useTransform(scrollYProgress, [0, 1], [-110, 190])
-  const y3 = useTransform(scrollYProgress, [0, 1], [60, -140])
-  const columnMotion = [y1, y2, y3] as const
+  const y1 = useTransform(scrollYProgress, [0, 1], [90, -190]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [-110, 190]);
+  const y3 = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  const columnMotion = [y1, y2, y3] as const;
 
   const columns = COLUMN_PHOTO_IDS.map((ids) =>
     ids
       .map((id) => PHOTOS.find((p) => p.id === id))
       .filter((p): p is GalleryPhoto => p !== undefined),
-  )
+  );
 
-  const flatPhotos = columns.flat()
+  const flatPhotos = columns.flat();
 
   const handleOpen = (photo: GalleryPhoto) => {
     const idx = Math.max(
       0,
       PHOTOS.findIndex((p) => p.id === photo.id),
-    )
-    onOpenPhoto(PHOTOS, idx, 'Perspectives')
-  }
+    );
+    onOpenPhoto(PHOTOS, idx, "Additional Work");
+  };
 
-  const enableParallax = isDesktop && !reduced
+  const enableParallax = isDesktop && !reduced;
 
   return (
     <section
@@ -94,7 +103,9 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
             Additional Work
           </h2>
           <p className="mx-auto mt-3 max-w-md font-sans text-sm font-light leading-relaxed text-paper/60">
-            Sports, movement, and candid frames beyond the main portrait series.
+            Sports, movement, and candid frames beyond the{" "}
+            <br className="hidden sm:inline" />
+            main portrait series.
           </p>
         </div>
 
@@ -113,8 +124,8 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                 alt={photo.alt}
                 loading="lazy"
                 decoding="async"
-                style={{ objectPosition: photo.position ?? '50% 50%' }}
-                className={`h-full w-full object-cover ${photo.mono ? 'grayscale' : ''}`}
+                style={{ objectPosition: photo.position ?? "50% 50%" }}
+                className={`h-full w-full object-cover ${photo.mono ? "grayscale" : ""}`}
               />
             </button>
           ))}
@@ -127,7 +138,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
               key={colIdx}
               style={enableParallax ? { y: columnMotion[colIdx] } : undefined}
               className={`flex flex-col gap-6 will-change-transform lg:gap-8 ${
-                colIdx === 1 ? 'mt-16' : ''
+                colIdx === 1 ? "mt-16" : ""
               }`}
             >
               {col.map((photo) => (
@@ -143,9 +154,9 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                     alt={photo.alt}
                     loading="lazy"
                     decoding="async"
-                    style={{ objectPosition: photo.position ?? '50% 50%' }}
+                    style={{ objectPosition: photo.position ?? "50% 50%" }}
                     className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035] ${
-                      photo.mono ? 'grayscale' : ''
+                      photo.mono ? "grayscale" : ""
                     }`}
                   />
                   <div
@@ -153,7 +164,9 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                     className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/0 transition-colors duration-300 group-hover:bg-[#0D0D0D]/25"
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="font-sans text-sm font-light text-paper">{photo.title}</span>
+                    <span className="font-sans text-sm font-light text-paper">
+                      {photo.title}
+                    </span>
                     <span className="eyebrow text-paper/80">View →</span>
                   </div>
                 </button>
@@ -163,5 +176,5 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
         </div>
       </div>
     </section>
-  )
+  );
 }

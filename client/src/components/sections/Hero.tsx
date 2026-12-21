@@ -5,6 +5,7 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
+import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT, IMAGES, SECTION_IDS, SITE } from "@/constants";
 
 export default function Hero() {
@@ -38,43 +39,51 @@ export default function Hero() {
           src={IMAGES.hero.main}
           alt={`Portrait photograph by ${SITE.name}`}
           decoding="async"
-          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.03 }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.045 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: reduced ? 0.2 : 0.75, ease: EASE_OUT }}
+          transition={{ duration: reduced ? 0.2 : 0.95, ease: EASE_OUT }}
           className="h-full w-full object-cover object-center"
         />
       </motion.div>
 
-      {/* Мягкий графитовый градиент в единый фон #121214 */}
+      {/* Плавная входная вуаль (fade-out занавеса при первом заходе на сайт) */}
+      {!reduced && (
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.85, ease: EASE_OUT }}
+          className="pointer-events-none absolute inset-0 z-[5] bg-[#0D0D0D]"
+        />
+      )}
+
+      {/* Мягкий графитовый градиент в единый фон */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0D0D]/35 via-transparent to-[#0D0D0D]/85"
       />
 
-      {/* Крупное имя с фамилией и описание под ним в левом нижнем углу */}
+      {/* Крупное имя с побуквенным выходом снизу вверх + описание под ним */}
       <motion.div
         style={reduced ? undefined : { y: textY, opacity: textOpacity }}
         className="absolute bottom-0 left-6 right-6 z-10 pb-[calc(2.25rem+env(safe-area-inset-bottom,0px))] md:left-12 md:right-12 md:pb-14"
       >
-        <motion.h1
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduced ? 0.2 : 0.58,
-            delay: reduced ? 0 : 0.08,
-            ease: EASE_OUT,
-          }}
+        <SplitText
+          as="h1"
+          text={SITE.name}
+          trigger="mount"
+          delay={0.16}
+          stagger={0.032}
+          duration={0.58}
           className="font-serif text-[clamp(2.85rem,7vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-paper"
-        >
-          {SITE.name}
-        </motion.h1>
+        />
 
         <motion.p
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
-            duration: reduced ? 0.2 : 0.5,
-            delay: reduced ? 0 : 0.16,
+            duration: reduced ? 0.2 : 0.56,
+            delay: reduced ? 0 : 0.52,
             ease: EASE_OUT,
           }}
           className="mt-3.5 font-sans text-xs font-light text-paper/75 md:text-sm"

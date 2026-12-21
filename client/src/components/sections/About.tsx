@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT, IMAGES, SECTION_IDS, SITE } from "@/constants";
 
 type HighlightItem = {
@@ -124,6 +125,8 @@ export default function About() {
     });
   };
 
+  const cardDelays = [0.04, 0.12, 0.19, 0.25] as const;
+
   return (
     <section
       id={SECTION_IDS.about}
@@ -134,16 +137,16 @@ export default function About() {
         {/* Верхний блок: имя, текст и pill-кнопка слева + реальный портрет Милана справа */}
         <div className="grid items-start gap-12 md:grid-cols-12 md:gap-16">
           <div className="order-2 md:order-1 md:col-span-7">
-            <motion.h2
+            <SplitText
+              as="h2"
               id="about-heading"
-              {...reveal(0)}
+              text={SITE.name}
+              stagger={0.026}
               className="text-balance font-serif text-[clamp(2.4rem,4.8vw,4.35rem)] font-semibold leading-[1.06] tracking-[-0.015em] text-paper"
-            >
-              {SITE.name}
-            </motion.h2>
+            />
 
             <motion.div
-              {...reveal(0.06)}
+              {...reveal(0.14)}
               className="mt-5 max-w-[54ch] space-y-4 text-pretty font-sans text-base font-light leading-[1.72] text-paper/75 md:text-[1.0625rem]"
             >
               <p>
@@ -160,7 +163,7 @@ export default function About() {
               </p>
             </motion.div>
 
-            <motion.div {...reveal(0.12)} className="mt-8">
+            <motion.div {...reveal(0.22)} className="mt-8">
               <button
                 type="button"
                 onClick={scrollToContact}
@@ -179,41 +182,72 @@ export default function About() {
           </div>
 
           <motion.div
-            {...reveal(0.08)}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: 24, scale: 0.96, filter: "blur(8px)" }
+            }
+            whileInView={
+              reduced
+                ? { opacity: 1 }
+                : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+            }
+            viewport={{ once: true, amount: 0.14 }}
+            transition={{
+              duration: reduced ? 0.2 : 0.72,
+              delay: reduced ? 0 : 0.08,
+              ease: EASE_OUT,
+            }}
             className="order-1 md:order-2 md:col-span-5 md:mt-1.5"
           >
             <div
               data-ambient-zone="true"
               data-ambient-src={IMAGES.sections.milanPortrait}
               data-ambient-mono="true"
-              className="mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] md:ml-auto md:mr-0"
+              className="group mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] md:ml-auto md:mr-0"
             >
               <img
                 src={IMAGES.sections.milanPortrait}
                 alt={`${SITE.name} portrait`}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
             </div>
           </motion.div>
         </div>
 
-        {/* Нижние 4 блока с минималистичными иконками (без полос, точек и рамок) */}
-        <div className="mt-12 grid grid-cols-1 gap-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-12">
+        {/* Нижние 4 блока с волновым проявлением и тактильным откликом при наведении */}
+        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-10">
           {HIGHLIGHTS.map((item, idx) => (
             <motion.div
               key={item.title}
-              {...reveal(0.06 + idx * 0.05)}
-              className="group transition-transform duration-300 ease-out hover:-translate-y-0.5"
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 22, scale: 0.97, filter: "blur(4px)" }
+              }
+              whileInView={
+                reduced
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+              }
+              whileHover={reduced ? undefined : { y: -4 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{
+                duration: reduced ? 0.2 : 0.56,
+                delay: reduced ? 0 : (cardDelays[idx] ?? 0.25),
+                ease: EASE_OUT,
+              }}
+              className="group rounded-2xl p-4 -m-4 transition-colors duration-300 hover:bg-white/[0.035]"
             >
-              <div className="mb-4 text-paper/85 transition-colors duration-300 group-hover:text-paper">
+              <div className="mb-4 inline-flex text-paper/80 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:text-paper">
                 {item.icon}
               </div>
               <h3 className="font-serif text-xl font-semibold leading-snug text-paper">
                 {item.title}
               </h3>
-              <p className="mt-2 font-sans text-sm font-light leading-relaxed text-paper/55">
+              <p className="mt-2 font-sans text-sm font-light leading-relaxed text-paper/55 transition-colors duration-300 group-hover:text-paper/75">
                 {item.description}
               </p>
             </motion.div>

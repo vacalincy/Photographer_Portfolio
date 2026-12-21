@@ -6,20 +6,7 @@ export type ContactMethod =
   | 'Signal'
   | 'Instagram'
 
-export type GalleryCategoryId =
-  | 'all'
-  | 'creative-portraits'
-  | 'portraits'
-  | 'landscapes-cities'
-
 export type SeriesId = 'creative-portraits' | 'portraits' | 'landscapes-cities'
-
-export type ShootFocus =
-  | 'Creative Portrait'
-  | 'Portrait Session'
-  | 'Editorial Concept'
-  | 'Cities & Landscapes'
-  | 'Spontaneous Shoot'
 
 export interface GalleryPhoto {
   id: string
@@ -28,7 +15,7 @@ export interface GalleryPhoto {
   alt: string
   title: string
   seriesTag: string
-  category: Exclude<GalleryCategoryId, 'all'>
+  category: SeriesId
   position?: string
   mono?: boolean
 }
@@ -45,14 +32,6 @@ export interface FeaturedSeries {
   photoIds: string[]
 }
 
-export interface CategoryMeta {
-  id: GalleryCategoryId
-  label: string
-  shortLabel: string
-  cover: string
-  subtitle: string
-}
-
 export interface ContactFormData {
   name: string
   email: string
@@ -65,11 +44,4 @@ export interface ApiResponse<T = unknown> {
   success: boolean
   data?: T
   error?: string
-}
-
-export interface NavLink {
-  label: string
-  href: string
-  preview: string
-  external?: boolean
 }

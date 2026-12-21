@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { EASE_OUT, FEATURED_SERIES, SECTION_IDS } from '@/constants'
+import { FEATURED_SERIES, SECTION_IDS } from '@/constants'
 import type { FeaturedSeries } from '@/types'
 
 type ProjectsStackProps = {
@@ -76,10 +76,6 @@ function SeriesBand({
       >
         <motion.div
           style={reduced ? undefined : { y: titleY }}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: reduced ? 0.2 : 0.55, ease: EASE_OUT }}
           className="max-w-6xl"
         >
           <h2 className="font-serif text-[clamp(2rem,6vw,6rem)] font-semibold uppercase leading-[1.136] tracking-normal text-paper">

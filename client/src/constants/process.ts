@@ -1,38 +1,72 @@
-export const ABOUT_COPY = {
-  lead: 'Based in Linz, Austria — available for travel.',
-  statement: "Respect for everyone's time is important to me.",
-  columns: [
-    'Milan Cvijetić (known on Instagram as Snapshots By Milan) is a Linz-based photographer focused on creative portraits and character-driven portrait sessions, steadily expanding into editorial direction — while occasionally turning his lens toward landscapes, nature and cities.',
-    'There are no preset price tables or rigid packages on this site. Every shoot — including travel arrangements outside Linz — is discussed personally so the session fits your idea, pace and timeline.',
-  ],
-} as const
+export type ProcessModeId = "сurated" | "spontaneous";
 
-export const PROCESS_STEPS = [
+export type ProcessFlowStep = {
+  number: string;
+  tag: string;
+  title: string;
+  description: string;
+};
+
+export const PROCESS_MODES: ReadonlyArray<{
+  id: ProcessModeId;
+  label: string;
+  caption: string;
+  steps: readonly [ProcessFlowStep, ProcessFlowStep, ProcessFlowStep];
+}> = [
   {
-    number: '01',
-    badge: 'Phase 01',
-    title: 'Wishes, Ideas & Style',
-    description:
-      'We connect to discuss your wishes and ideas, getting an authentic insight into your personal style — or the visual direction we want to build for the shoot.',
-    metaA: { label: 'Focus', value: 'Ideas, mood & personal style' },
-    metaB: { label: 'Format', value: 'Message or brief call' },
+    id: "сurated",
+    label: "Curated Session",
+    caption: "Best for creative portraits, editorial ideas & first-time shoots",
+    steps: [
+      {
+        number: "01",
+        tag: "FIRST STEP",
+        title: "Share Your Idea & Style",
+        description:
+          "Send a quick message about the mood, style or idea you have in mind. Even if it's just a rough feeling, we'll talk it through together and decide what your photoshoot will look like.",
+      },
+      {
+        number: "02",
+        tag: "BEFORE WE SHOOT",
+        title: "Meet Over Example Photos",
+        description:
+          "Before the photoshoot, we meet in person to look through visual references together. It's a chance to get comfortable with each other and agree on the mood before the camera is even turned on.",
+      },
+      {
+        number: "03",
+        tag: "SHOOT DAY",
+        title: "Show Up & Shoot",
+        description:
+          "Once we've set a date, we just meet up and shoot, no rush. You don't need to be a pro at posing - I'll give you clear direction along the way and we'll be done on time.",
+      },
+    ],
   },
   {
-    number: '02',
-    badge: 'Or Spontaneous',
-    title: 'Pre-Shoot Reference Meeting',
-    description:
-      'We meet in person beforehand to walk through example photos and shape the concept — or, if you already know the details and want a spontaneous shoot, we can make that happen within reason.',
-    metaA: { label: 'Preparation', value: 'In-person over references' },
-    metaB: { label: 'Flexibility', value: 'Spontaneous shoot option' },
+    id: "spontaneous",
+    label: "Spontaneous",
+    caption: "When you already know what you want and want to shoot soon",
+    steps: [
+      {
+        number: "01",
+        tag: "FIRST STEP",
+        title: "Direct Message & Timing",
+        description:
+          "Just send a quick note on WhatsApp, Telegram, Instagram, Signal, or email to let me know what you have in mind and when you're free. If I've got a free moment, I'm your guy.",
+      },
+      {
+        number: "02",
+        tag: "THE DETAILS",
+        title: "Skip the Meeting, Lock the Spot",
+        description:
+          "Prep is really easy – we just go over the theme and a few example photos, then agree on a time and place.",
+      },
+      {
+        number: "03",
+        tag: "SHOOT DAY",
+        title: "Show Up & Shoot",
+        description:
+          "Once we've set a date, we just meet up and shoot, no rush. You don't need to be a pro at posing - I'll give you clear direction along the way and we'll be done on time.",
+      },
+    ],
   },
-  {
-    number: '03',
-    badge: 'Phase 03',
-    title: 'Set the Date & Shoot',
-    description:
-      'Once the direction clicks, we lock in a date and shoot in a focused, respectful atmosphere — unhurried yet punctual from first frame to wrap.',
-    metaA: { label: 'Location', value: 'Linz, Austria & travel' },
-    metaB: { label: 'Pricing', value: 'Discussed personally' },
-  },
-] as const
+] as const;

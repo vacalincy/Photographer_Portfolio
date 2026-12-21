@@ -11,7 +11,7 @@ const MENU_ITEMS = [
   },
   { label: 'About', href: `#${SECTION_IDS.about}`, preview: IMAGES.gallery.portrait01.src },
   {
-    label: 'Perspectives',
+    label: 'Additional Work',
     href: `#${SECTION_IDS.parallax}`,
     preview: IMAGES.gallery.creative01.src,
   },
@@ -62,8 +62,17 @@ export default function Navbar({ onNavigateSection }: NavbarProps) {
 
   return (
     <>
-      {/* Логотип по центру, меню справа — без фона и рамок */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-6 pb-4 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] md:px-10 md:pt-7">
+      {/* Логотип по центру, меню справа — плавное появление при загрузке */}
+      <motion.header
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduced ? 0.2 : 0.55,
+          delay: reduced ? 0 : 0.24,
+          ease: EASE_OUT,
+        }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 px-6 pb-4 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] md:px-10 md:pt-7"
+      >
         <nav
           aria-label="Primary"
           className="mx-auto grid max-w-[1760px] grid-cols-3 items-center"
@@ -104,7 +113,7 @@ export default function Navbar({ onNavigateSection }: NavbarProps) {
             </span>
           </button>
         </nav>
-      </header>
+      </motion.header>
 
       {/* Полноэкранный оверлей меню в мягком тёмном оттенке */}
       <AnimatePresence>
@@ -155,8 +164,17 @@ export default function Navbar({ onNavigateSection }: NavbarProps) {
             <div className="mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-12 overflow-y-auto overscroll-contain py-6 md:grid-cols-12">
               <nav aria-label="Overlay menu" className="md:col-span-6">
                 <ul className="space-y-3 md:space-y-4">
-                  {MENU_ITEMS.map((link) => (
-                    <li key={link.href}>
+                  {MENU_ITEMS.map((link, idx) => (
+                    <motion.li
+                      key={link.href}
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: reduced ? 0.14 : 0.42,
+                        delay: reduced ? 0 : 0.05 + idx * 0.045,
+                        ease: EASE_OUT,
+                      }}
+                    >
                       <a
                         href={link.href}
                         onMouseEnter={() => setHoveredPreview(link.preview)}
@@ -169,18 +187,26 @@ export default function Navbar({ onNavigateSection }: NavbarProps) {
                       >
                         {link.label}
                       </a>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
+
               </nav>
 
               <div className="flex flex-col justify-between gap-8 md:col-span-6 md:items-end md:text-right">
                 <div className="hidden aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-none bg-surface md:block">
-                  <img
-                    src={hoveredPreview}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.img
+                      key={hoveredPreview}
+                      src={hoveredPreview}
+                      alt=""
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: reduced ? 0.12 : 0.36, ease: EASE_OUT }}
+                      className="h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
                 </div>
 
                 <div className="space-y-2 font-sans text-sm font-light text-paper/70">

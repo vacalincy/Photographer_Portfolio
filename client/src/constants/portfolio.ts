@@ -1,4 +1,4 @@
-import type { CategoryMeta, FeaturedSeries, GalleryPhoto } from '@/types'
+import type { FeaturedSeries, GalleryPhoto } from '@/types'
 import { IMAGES } from './images'
 
 export const PHOTOS: GalleryPhoto[] = [
@@ -146,36 +146,5 @@ export const FEATURED_SERIES: FeaturedSeries[] = [
     cover: IMAGES.gallery.landscape02.src,
     position: '50% 50%',
     photoIds: ['landscape-02', 'landscape-01', 'landscape-03', 'landscape-04'],
-  },
-]
-
-export const PORTFOLIO_CATEGORIES: CategoryMeta[] = [
-  {
-    id: 'all',
-    label: 'All Frames',
-    shortLabel: 'All',
-    cover: IMAGES.hero.main,
-    subtitle: 'Selected frames across every series',
-  },
-  {
-    id: 'creative-portraits',
-    label: 'Creative Portraits',
-    shortLabel: 'Creative',
-    cover: IMAGES.gallery.creative02.src,
-    subtitle: 'Experimental light & staged concepts',
-  },
-  {
-    id: 'portraits',
-    label: 'Portraits',
-    shortLabel: 'Portraits',
-    cover: IMAGES.gallery.portrait02.src,
-    subtitle: 'Minimal, character-driven sessions',
-  },
-  {
-    id: 'landscapes-cities',
-    label: 'Landscapes, Nature & Cities',
-    shortLabel: 'Landscapes',
-    cover: IMAGES.gallery.landscape01.src,
-    subtitle: 'Architecture, nature & streets',
   },
 ]
