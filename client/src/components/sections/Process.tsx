@@ -14,6 +14,7 @@ import {
   SECTION_IDS,
   type ProcessModeId,
 } from "@/constants";
+import { scrollToSection } from "@/utils";
 
 export default function Process() {
   const reduced = Boolean(useReducedMotion());
@@ -48,9 +49,7 @@ export default function Process() {
   };
 
   const scrollToContact = () => {
-    document.getElementById(SECTION_IDS.contact)?.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-    });
+    scrollToSection(SECTION_IDS.contact, reduced);
   };
 
   const appleSpring = reduced
@@ -88,7 +87,7 @@ export default function Process() {
     <section
       id={SECTION_IDS.process}
       aria-labelledby="process-heading"
-      className="scroll-mt-24 px-6 pb-28 pt-40 text-paper md:px-12 md:pb-40 md:pt-56"
+      className="px-6 pb-28 pt-40 text-paper md:px-12 md:pb-40 md:pt-56"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Верхняя шапка секции: заголовок и подзаголовок слева сверху + осмысленный переключатель формата съёмки справа */}

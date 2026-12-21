@@ -203,7 +203,7 @@ export default function Contact() {
     <section
       id={SECTION_IDS.contact}
       aria-labelledby="contact-heading"
-      className="scroll-mt-20 px-6 pb-24 pt-40 text-paper md:px-12 md:pb-32 md:pt-52"
+      className="px-6 pb-12 pt-40 text-paper md:px-12 md:pb-16 md:pt-52"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Спокойный заголовок над витриной формы с побуквенным проявлением */}

@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT, IMAGES, SECTION_IDS, SITE } from "@/constants";
+import { scrollToSection } from "@/utils";
 
 type HighlightItem = {
   title: string;
@@ -120,9 +121,7 @@ export default function About() {
         };
 
   const scrollToContact = () => {
-    document.getElementById(SECTION_IDS.contact)?.scrollIntoView({
-      behavior: reduced ? "auto" : "smooth",
-    });
+    scrollToSection(SECTION_IDS.contact, reduced);
   };
 
   const cardDelays = [0.04, 0.12, 0.19, 0.25] as const;
@@ -131,7 +130,7 @@ export default function About() {
     <section
       id={SECTION_IDS.about}
       aria-labelledby="about-heading"
-      className="scroll-mt-24 px-6 py-24 text-paper md:px-12 md:py-36"
+      className="px-6 py-24 text-paper md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Верхний блок: имя, текст и pill-кнопка слева + реальный портрет Милана справа */}

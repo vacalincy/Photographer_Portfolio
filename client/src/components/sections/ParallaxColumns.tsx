@@ -163,10 +163,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/0 transition-colors duration-300 group-hover:bg-[#0D0D0D]/25"
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                    <span className="font-sans text-sm font-light text-paper">
-                      {photo.title}
-                    </span>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     <span className="eyebrow text-paper/80">View →</span>
                   </div>
                 </button>

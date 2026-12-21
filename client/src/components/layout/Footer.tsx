@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { CONTACT, EASE_OUT, IMAGES, SECTION_IDS, SITE } from '@/constants'
+import { scrollToSection } from '@/utils'
 
 const FOOTER_LEFT = [
   { label: 'Home', href: `#${SECTION_IDS.home}` },
@@ -31,13 +32,11 @@ export default function Footer({ onNavigateSection }: FooterProps) {
       onNavigateSection(id)
       return
     }
-    document.getElementById(id)?.scrollIntoView({
-      behavior: reduced ? 'auto' : 'smooth',
-    })
+    scrollToSection(id, reduced)
   }
 
   return (
-    <footer className="relative overflow-x-clip px-6 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pt-16 text-paper md:px-12 md:py-24">
+    <footer className="relative overflow-x-clip px-6 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pt-10 text-paper md:px-12 md:pb-20 md:pt-12">
       <motion.div
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}

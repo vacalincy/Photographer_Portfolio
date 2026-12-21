@@ -13,6 +13,7 @@ import LongExposureCursor from '@/components/ui/LongExposureCursor'
 import AmbientBackdrop from '@/components/ui/AmbientBackdrop'
 import { FEATURED_SERIES, PHOTOS, SECTION_IDS } from '@/constants'
 import type { GalleryPhoto, SeriesId } from '@/types'
+import { scrollToSection } from '@/utils'
 
 type LightboxState = {
   open: boolean
@@ -59,7 +60,7 @@ export default function App() {
     }
     if (scrollToId) {
       requestAnimationFrame(() => {
-        document.getElementById(scrollToId)?.scrollIntoView({ behavior: 'smooth' })
+        scrollToSection(scrollToId)
       })
     }
   }
@@ -89,7 +90,11 @@ export default function App() {
         Skip to projects
       </a>
 
-      <Navbar onNavigateSection={(id) => closeSeriesPage(id)} />
+      <Navbar
+        activeSeriesId={activeSeriesId}
+        onNavigateSection={(id) => closeSeriesPage(id)}
+        onOpenSeries={(seriesId) => openSeriesPage(seriesId)}
+      />
 
       <main className="relative z-10">
         {activeSeries ? (
