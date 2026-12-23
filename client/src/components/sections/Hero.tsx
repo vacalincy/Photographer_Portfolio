@@ -75,7 +75,7 @@ export default function Hero() {
           delay={0.16}
           stagger={0.032}
           duration={0.58}
-          className="font-serif text-[clamp(2.85rem,7vw,5.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-paper"
+          className="font-serif text-[clamp(2.85rem,7vw,5.75rem)] font-semibold leading-[1.04] tracking-[-0.015em] text-paper"
         />
 
         <motion.p

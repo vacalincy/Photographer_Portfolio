@@ -215,7 +215,7 @@ export default function Contact() {
             { text: 'Something Real.', className: 'italic text-paper/45' },
           ]}
           stagger={0.022}
-          className="font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.015em] text-paper"
+          className="font-serif text-[clamp(2rem,3.4vw,2.95rem)] font-semibold leading-[1.08] tracking-[-0.015em] text-paper"
         />
 
         {/* Внешняя спокойная сцена с вложенным тёмным боксом формы справа */}
@@ -246,7 +246,7 @@ export default function Contact() {
                     { text: 'Have an idea? ' },
                     { text: 'Tell me.', className: 'italic text-paper/50' },
                   ]}
-                  className="font-serif text-[clamp(1.65rem,2.6vw,2.25rem)] font-normal leading-[1.08] tracking-[-0.01em] text-paper"
+                  className="font-serif text-[clamp(1.55rem,2.35vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.01em] text-paper"
                 />
 
                 <motion.p

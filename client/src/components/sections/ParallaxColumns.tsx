@@ -98,7 +98,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
         <div className="mb-14 text-center md:mb-24">
           <h2
             id="perspectives-heading"
-            className="font-serif text-[clamp(2rem,4.4vw,3.6rem)] font-normal uppercase tracking-[0.04em] text-paper"
+            className="font-serif text-[clamp(2rem,4.2vw,3.4rem)] font-semibold uppercase tracking-[0.04em] text-paper"
           >
             Additional Work
           </h2>
