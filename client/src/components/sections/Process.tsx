@@ -98,7 +98,7 @@ export default function Process() {
               id="process-heading"
               text="How We’ll Work Together"
               stagger={0.022}
-              className="font-serif text-[clamp(2.4rem,4.5vw,4.1rem)] font-semibold leading-[1.06] tracking-[-0.015em] text-paper"
+              className="font-serif text-[clamp(2.5rem,4.8vw,4.35rem)] font-normal leading-[1.03] tracking-[-0.015em] text-paper"
             />
 
             <motion.p
@@ -294,7 +294,7 @@ export default function Process() {
                       className="mt-5"
                     >
                       <h3
-                        className={`font-serif text-[clamp(1.5rem,2.05vw,2rem)] font-semibold leading-[1.14] transition-colors duration-300 ${
+                        className={`font-serif text-[clamp(1.7rem,2.35vw,2.3rem)] font-normal leading-[1.08] transition-colors duration-300 ${
                           isExpanded
                             ? "text-paper"
                             : "text-paper/80 group-hover:text-paper"

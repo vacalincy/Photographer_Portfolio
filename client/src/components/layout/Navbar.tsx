@@ -413,7 +413,7 @@ export default function Navbar({
                   />
 
                   <span className="min-w-0">
-                    <span className="block truncate font-serif text-[1.25rem] font-semibold leading-[1.08] text-paper">
+                    <span className="block truncate font-serif text-[1.35rem] font-normal leading-[1.05] text-paper">
                       {SITE.name}
                     </span>
                     <span className="mt-1 block truncate font-sans text-xs font-light leading-none text-paper/50">
