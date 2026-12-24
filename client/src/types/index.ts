@@ -38,6 +38,7 @@ export interface ContactFormData {
   preferredContact: ContactMethod
   contactDetail: string
   message: string
+  website?: string
 }
 
 export interface ApiResponse<T = unknown> {

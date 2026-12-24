@@ -14,7 +14,12 @@ export const sendContactForm = async (
     body: JSON.stringify(data),
   })
 
-  const result = await response.json() as ApiResponse
+  let result: ApiResponse = { success: false }
+  try {
+    result = (await response.json()) as ApiResponse
+  } catch {
+    result = { success: false, error: 'Failed to send message' }
+  }
 
   if (!response.ok) {
     throw new Error(result.error ?? 'Failed to send message')

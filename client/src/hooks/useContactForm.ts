@@ -10,6 +10,7 @@ const INITIAL_DATA: ContactFormData = {
   preferredContact: 'Email',
   contactDetail: '',
   message: '',
+  website: '',
 }
 
 export const useContactForm = () => {

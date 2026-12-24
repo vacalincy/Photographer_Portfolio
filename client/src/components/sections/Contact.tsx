@@ -394,6 +394,18 @@ export default function Contact() {
                       aria-labelledby="contact-heading"
                       className="space-y-5"
                     >
+                      {/* Скрытое honeypot-поле от спам-ботов */}
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        aria-hidden="true"
+                        value={formData.website ?? ''}
+                        onChange={handleFieldInput}
+                        className="hidden"
+                      />
+
                       <div className="grid gap-5 sm:grid-cols-2">
                         <div>
                           <label
