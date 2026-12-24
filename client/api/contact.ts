@@ -146,6 +146,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const recipient =
     process.env.RECIPIENT_EMAIL?.trim() || 'milan.cvijetic76@gmail.com'
+  const web3formsKey = process.env.WEB3FORMS_KEY?.trim()
   const smtpUser = process.env.SMTP_USER?.trim()
   const smtpPass = process.env.SMTP_PASS?.trim()
   const resendKey = process.env.RESEND_API_KEY?.trim()
@@ -188,7 +189,44 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     </div>
   `
 
-  // 1. Основной полностью бесплатный способ: прямой SMTP (Gmail / любой почтовый провайдер без посредников)
+  // 1. Самый простой способ без паролей: Web3Forms (привязан только к email получателя)
+  if (web3formsKey) {
+    try {
+      const w3Res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          access_key: web3formsKey,
+          subject: `Portfolio Inquiry — ${safeName}`,
+          from_name: 'Milan Portfolio',
+          name: safeName,
+          email,
+          replyto: email,
+          preferred_channel: via,
+          message,
+        }),
+      })
+
+      const w3Json = (await w3Res.json()) as { success?: boolean; message?: string }
+      if (!w3Res.ok || !w3Json.success) {
+        console.error('Web3Forms error:', w3Res.status, w3Json)
+        res.status(502).json({ success: false, error: 'Failed to send message' })
+        return
+      }
+
+      res.status(200).json({ success: true })
+      return
+    } catch (err) {
+      console.error('Web3Forms handler error:', err)
+      res.status(500).json({ success: false, error: 'Failed to send message' })
+      return
+    }
+  }
+
+  // 2. Прямой SMTP (Gmail / любой почтовый провайдер без посредников)
   if (smtpUser && smtpPass) {
     try {
       const transporter = nodemailer.createTransport({
@@ -256,7 +294,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  console.error('Missing SMTP_USER/SMTP_PASS or RESEND_API_KEY')
+  console.error('Missing WEB3FORMS_KEY, SMTP_USER/SMTP_PASS, or RESEND_API_KEY')
   res.status(503).json({
     success: false,
     error: 'Contact service is not configured yet.',
