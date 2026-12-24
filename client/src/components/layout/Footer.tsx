@@ -44,11 +44,63 @@ export default function Footer({ onNavigateSection }: FooterProps) {
         transition={{ duration: reduced ? 0.2 : 0.56, ease: EASE_OUT }}
         className="mx-auto flex max-w-[1440px] flex-col items-center"
       >
-        {/* Симметричная 3-колоночная сетка: логотип M строго по центру оси */}
-        <div className="flex w-full flex-col items-center gap-8 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-12 lg:gap-16">
+        {/* Мобильная раскладка: логотип M слева + 2 ровных столбика ссылок справа */}
+        <div className="grid w-full grid-cols-[auto_1fr] items-start gap-8 md:hidden">
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label={`${SITE.name} — Back to top`}
+            className="pressable inline-flex min-h-[44px] items-center justify-self-start hover:opacity-75"
+          >
+            <img
+              src={IMAGES.logo.main}
+              alt={`${SITE.name} monogram`}
+              width={342}
+              height={225}
+              className="h-7 w-auto"
+            />
+          </button>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1 justify-self-end text-left">
+            <nav aria-label="Footer primary links" className="flex flex-col">
+              {FOOTER_LEFT.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleNavClick(item.href)
+                  }}
+                  className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+
+            <nav aria-label="Footer secondary links" className="flex flex-col">
+              {FOOTER_RIGHT.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleNavClick(item.href)
+                  }}
+                  className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        {/* Десктоп: симметричная 3-колоночная сетка с логотипом M по центру */}
+        <div className="hidden w-full md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-12 lg:gap-16">
           <nav
             aria-label="Footer left navigation"
-            className="flex flex-wrap items-center justify-center gap-6 md:justify-end md:gap-9"
+            className="flex flex-wrap items-center justify-end gap-9"
           >
             {FOOTER_LEFT.map((item) => (
               <a
@@ -82,7 +134,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
 
           <nav
             aria-label="Footer right navigation"
-            className="flex flex-wrap items-center justify-center gap-6 md:justify-start md:gap-9"
+            className="flex flex-wrap items-center justify-start gap-9"
           >
             {FOOTER_RIGHT.map((item) => (
               <a

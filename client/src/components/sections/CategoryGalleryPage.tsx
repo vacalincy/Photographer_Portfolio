@@ -360,7 +360,7 @@ export default function CategoryGalleryPage({
               <div
                 key={`row-${rowIdx}`}
                 {...ambientProps}
-                className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10"
+                className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-10"
               >
                 <ParallaxPhotoCard
                   item={row.items[0]}
@@ -385,7 +385,7 @@ export default function CategoryGalleryPage({
               <div
                 key={`row-${rowIdx}`}
                 {...ambientProps}
-                className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8"
+                className="grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-8"
               >
                 <ParallaxPhotoCard
                   item={row.items[0]}
@@ -417,7 +417,7 @@ export default function CategoryGalleryPage({
               <div
                 key={`row-${rowIdx}`}
                 {...ambientProps}
-                className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10"
+                className="grid grid-cols-2 gap-3 sm:gap-5 md:gap-10"
               >
                 <ParallaxPhotoCard
                   item={row.items[0]}
@@ -440,7 +440,7 @@ export default function CategoryGalleryPage({
           // centered-feature: крупный акцентный кадр строго по центру оси страницы с равными полями слева и справа
           return (
             <div key={`row-${rowIdx}`} {...ambientProps} className="w-full">
-              <div className="mx-auto w-full md:w-[78%]">
+              <div className="mx-auto w-[86%] md:w-[78%]">
                 <ParallaxPhotoCard
                   item={row.items[0]}
                   parallaxAmount={15}

@@ -40,10 +40,22 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
     offset: ["start end", "end start"],
   });
 
-  // Выраженный встречный ход 3 колонок на десктопе
-  const y1 = useTransform(scrollYProgress, [0, 1], [90, -190]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [-110, 190]);
-  const y3 = useTransform(scrollYProgress, [0, 1], [60, -140]);
+  // Выраженный встречный ход 3 колонок (мягче на мобильном, глубже на десктопе)
+  const y1 = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isDesktop ? [90, -190] : [36, -72],
+  );
+  const y2 = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isDesktop ? [-110, 190] : [-44, 78],
+  );
+  const y3 = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isDesktop ? [60, -140] : [28, -58],
+  );
   const columnMotion = [y1, y2, y3] as const;
 
   const columns = COLUMN_PHOTO_IDS.map((ids) =>
@@ -51,8 +63,6 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
       .map((id) => PHOTOS.find((p) => p.id === id))
       .filter((p): p is GalleryPhoto => p !== undefined),
   );
-
-  const flatPhotos = columns.flat();
 
   const handleOpen = (photo: GalleryPhoto) => {
     const idx = Math.max(
@@ -62,7 +72,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
     onOpenPhoto(PHOTOS, idx, "Additional Work");
   };
 
-  const enableParallax = isDesktop && !reduced;
+  const enableParallax = !reduced;
 
   return (
     <section
@@ -109,36 +119,14 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
           </p>
         </div>
 
-        {/* Мобильная сетка 2 колонки с тактильным откликом нажатия */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:hidden">
-          {flatPhotos.slice(0, 8).map((photo) => (
-            <button
-              key={photo.id}
-              type="button"
-              onClick={() => handleOpen(photo)}
-              aria-label={`Open ${photo.title}`}
-              className="pressable group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
-            >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: photo.position ?? "50% 50%" }}
-                className={`h-full w-full object-cover ${photo.mono ? "grayscale" : ""}`}
-              />
-            </button>
-          ))}
-        </div>
-
-        {/* Десктоп: 3-колоночный глубокий скролл-параллакс */}
-        <div className="hidden grid-cols-3 gap-6 md:grid lg:gap-8">
+        {/* 3-колоночный встречный скролл-параллакс на мобильном и десктопе */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8">
           {columns.map((col, colIdx) => (
             <motion.div
               key={colIdx}
               style={enableParallax ? { y: columnMotion[colIdx] } : undefined}
-              className={`flex flex-col gap-6 will-change-transform lg:gap-8 ${
-                colIdx === 1 ? "mt-16" : ""
+              className={`flex flex-col gap-2.5 will-change-transform sm:gap-4 md:gap-6 lg:gap-8 ${
+                colIdx === 1 ? "mt-8 sm:mt-12 md:mt-16" : ""
               }`}
             >
               {col.map((photo) => (
@@ -147,7 +135,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                   type="button"
                   onClick={() => handleOpen(photo)}
                   aria-label={`Open ${photo.title}`}
-                  className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
+                  className="pressable group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
                 >
                   <img
                     src={photo.src}
@@ -163,7 +151,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/0 transition-colors duration-300 group-hover:bg-[#0D0D0D]/25"
                   />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden items-center justify-end p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
                     <span className="eyebrow text-paper/80">View →</span>
                   </div>
                 </button>
