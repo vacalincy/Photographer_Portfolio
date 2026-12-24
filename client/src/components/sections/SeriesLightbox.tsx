@@ -50,8 +50,8 @@ function getViewport(): ViewportSize {
  */
 function getFullPhotoBox(ratio: number, { vw, vh }: ViewportSize): CardBox {
   const safeRatio = Number.isFinite(ratio) && ratio > 0.2 ? ratio : 0.75
-  const maxH = Math.min(vh * 0.75, 650)
-  const maxW = Math.min(vw * 0.74, 800)
+  const maxH = Math.min(vh * 0.78, 1600)
+  const maxW = Math.min(vw * 0.76, 1900)
 
   const targetArea = maxH * 0.75 * maxH
   const rawW = Math.sqrt(targetArea * safeRatio)
@@ -95,9 +95,9 @@ function computeShadeOpacity(r: number): number {
 
 function computeCardOpacity(r: number): number {
   const abs = Math.abs(r)
-  if (abs <= 5.8) return 1
-  if (abs >= 6.8) return 0
-  return 1 - (abs - 5.8)
+  if (abs <= 6.6) return 1
+  if (abs >= 7.6) return 0
+  return 1 - (abs - 6.6)
 }
 
 type CarouselCardProps = {
@@ -308,9 +308,9 @@ export default function SeriesLightbox({
     })
   }, [photos, viewport, aspectVersion])
 
-  // Единый размер всех боковых карточек веера: гарантированно ниже любого (даже самого широкого горизонтального) центрального фото!
+  // Единый размер всех боковых карточек веера: масштабируется вместе с экраном (вплоть до 4K) и всегда ниже центрального кадра
   const sideBox = useMemo<CardBox>(() => {
-    const maxPortraitH = Math.min(viewport.vh * 0.75, 650)
+    const maxPortraitH = Math.min(viewport.vh * 0.78, 1600)
     const minCenterH =
       fullBoxes.length > 0
         ? Math.min(...fullBoxes.map((b) => b.height))
@@ -544,7 +544,7 @@ export default function SeriesLightbox({
   }
 
   const visibleSlots = [
-    -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7,
+    -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8,
   ].map((offset) => windowCenter + offset)
 
   return (
