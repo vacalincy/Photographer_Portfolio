@@ -32,37 +32,50 @@ export default function Process() {
   const deckRectRef = useRef<DOMRect | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
 
-  // На мобильном / узком экране (где карточки идут столбиком) активный шаг переключается автоматически при прокрутке к центру экрана
+  // На мобильном / узком экране (< 1024px) активная карточка всегда выбирается по близости её центра к середине экрана при скролле
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
-    let observer: IntersectionObserver | null = null;
+    let rafId = 0;
 
-    const setup = () => {
-      observer?.disconnect();
-      observer = null;
+    const updateClosestStep = () => {
+      rafId = 0;
       if (!mq.matches) return;
 
-      const cards = cardRefs.current.filter((el): el is HTMLElement => el !== null);
-      if (cards.length === 0) return;
+      const cards = cardRefs.current;
+      const vh = window.innerHeight;
+      const targetY = vh * 0.48;
+      let bestIdx = -1;
+      let bestDist = Infinity;
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          const hit = entries.find((entry) => entry.isIntersecting);
-          if (!hit) return;
-          const idx = cards.indexOf(hit.target as HTMLElement);
-          if (idx !== -1) setActiveStep(idx);
-        },
-        { rootMargin: "-42% 0px -42% 0px", threshold: 0 },
-      );
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= vh) continue;
+        const dist = Math.abs(rect.top + rect.height / 2 - targetY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
 
-      cards.forEach((card) => observer?.observe(card));
+      if (bestIdx !== -1) {
+        setActiveStep((prev) => (prev === bestIdx ? prev : bestIdx));
+      }
     };
 
-    setup();
-    mq.addEventListener("change", setup);
+    const onScroll = () => {
+      if (!mq.matches || rafId) return;
+      rafId = window.requestAnimationFrame(updateClosestStep);
+    };
+
+    updateClosestStep();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    mq.addEventListener("change", updateClosestStep);
     return () => {
-      observer?.disconnect();
-      mq.removeEventListener("change", setup);
+      window.removeEventListener("scroll", onScroll);
+      mq.removeEventListener("change", updateClosestStep);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [modeId]);
 

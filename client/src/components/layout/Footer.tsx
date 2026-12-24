@@ -9,7 +9,7 @@ const FOOTER_LEFT = [
 ] as const
 
 const FOOTER_RIGHT = [
-  { label: 'Additional Work', href: `#${SECTION_IDS.parallax}` },
+  { label: 'Additional', href: `#${SECTION_IDS.parallax}` },
   { label: 'Process', href: `#${SECTION_IDS.process}` },
   { label: 'Contact', href: `#${SECTION_IDS.contact}` },
 ] as const
