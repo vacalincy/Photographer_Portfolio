@@ -77,8 +77,18 @@ async function readJsonBody(req: VercelRequest): Promise<Record<string, unknown>
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === 'GET') {
+    const web3formsKey = process.env.WEB3FORMS_KEY?.trim()
+    if (web3formsKey) {
+      res.status(200).json({ provider: 'web3forms', accessKey: web3formsKey })
+      return
+    }
+    res.status(200).json({ provider: 'server' })
+    return
+  }
+
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST')
+    res.setHeader('Allow', 'GET, POST')
     res.status(405).json({ success: false, error: 'Method not allowed' })
     return
   }
