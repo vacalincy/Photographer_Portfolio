@@ -90,7 +90,7 @@ export default function Process() {
     <section
       id={SECTION_IDS.process}
       aria-labelledby="process-heading"
-      className="px-6 pb-28 pt-40 text-paper md:px-12 md:pb-40 md:pt-56"
+      className="px-5 pb-20 pt-24 text-paper sm:px-6 md:px-12 md:pb-40 md:pt-56"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Верхняя шапка секции: заголовок и подзаголовок слева + переключатель формата съёмки справа */}
@@ -133,7 +133,7 @@ export default function Process() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => selectMode(mode.id)}
-                    className={`pressable relative rounded-full px-5 py-2.5 font-sans text-xs font-medium tracking-[0.06em] transition-colors duration-200 sm:text-[13px] ${
+                    className={`pressable relative rounded-full px-4 py-2.5 font-sans text-xs font-medium tracking-[0.06em] transition-colors duration-200 sm:px-5 sm:text-[13px] ${
                       selected ? "text-ink" : "text-paper/65 hover:text-paper"
                     }`}
                   >
@@ -204,7 +204,7 @@ export default function Process() {
                   onMouseEnter={() => setActiveStep(idx)}
                   onFocus={() => setActiveStep(idx)}
                   onClick={() => setActiveStep(idx)}
-                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] p-6 outline-none transition-[background-color,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:ring-2 focus-visible:ring-paper md:p-8 ${
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] p-5 outline-none transition-[background-color,box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-paper sm:rounded-[24px] sm:p-6 md:p-8 ${
                     isExpanded
                       ? "bg-white/[0.075] shadow-[0_26px_64px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.1)]"
                       : "bg-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-white/[0.048]"

@@ -37,7 +37,7 @@ function SeriesBand({
       data-ambient-src={isAmbientAnchor ? series.cover : undefined}
       data-ambient-mono={isAmbientAnchor && series.mono ? 'true' : undefined}
       data-ambient-position={isAmbientAnchor ? (series.position ?? '50% 50%') : undefined}
-      className="group relative h-[80svh] min-h-[520px] w-full overflow-hidden rounded-none bg-canvas md:h-[92svh]"
+      className="group relative h-[72svh] min-h-[460px] w-full overflow-hidden rounded-none bg-canvas md:h-[92svh]"
     >
       <motion.div
         style={reduced ? undefined : { y: parallaxY }}
@@ -78,7 +78,7 @@ function SeriesBand({
           style={reduced ? undefined : { y: titleY }}
           className="max-w-6xl"
         >
-          <h2 className="font-serif text-[clamp(2rem,6vw,6rem)] font-semibold uppercase leading-[1.136] tracking-normal text-paper">
+          <h2 className="text-balance font-serif text-[clamp(1.85rem,7.2vw,6rem)] font-semibold uppercase leading-[1.136] tracking-normal text-paper">
             {series.title}
           </h2>
           <p className="mx-auto mt-2 max-w-xl font-sans text-xs font-normal leading-relaxed text-paper/85 md:text-sm">

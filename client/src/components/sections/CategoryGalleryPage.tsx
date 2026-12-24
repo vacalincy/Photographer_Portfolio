@@ -306,7 +306,7 @@ export default function CategoryGalleryPage({
       {/* 2. Текстовый вводный блок */}
       <section
         id="category-intro"
-        className="mx-auto max-w-[1100px] px-6 py-20 md:px-12 md:py-28"
+        className="mx-auto max-w-[1100px] px-5 py-14 sm:px-6 md:px-12 md:py-28"
       >
         <div className="space-y-6 font-sans text-base font-light leading-relaxed text-paper/80 md:text-lg">
           {copy.map((paragraph, idx) => (
@@ -330,7 +330,7 @@ export default function CategoryGalleryPage({
       {/* 3. Разнообразные центрированные сетки с глубоким оконным параллаксом на КАЖДОЙ фотографии */}
       <section
         aria-label={`${series.title} gallery`}
-        className="mx-auto max-w-[1440px] space-y-10 px-6 pb-20 md:space-y-16 md:px-12 md:pb-32"
+        className="mx-auto max-w-[1440px] space-y-6 px-5 pb-16 sm:px-6 md:space-y-16 md:px-12 md:pb-32"
       >
         {rows.map((row, rowIdx) => {
           const anchorPhoto = row.items[0].photo;
@@ -349,7 +349,7 @@ export default function CategoryGalleryPage({
                   parallaxAmount={16}
                   reduced={reduced}
                   onOpen={handleOpenPhoto}
-                  className="h-[58svh] min-h-[380px] md:h-[78svh]"
+                  className="h-[46svh] min-h-[280px] md:h-[78svh]"
                 />
               </div>
             );

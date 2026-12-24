@@ -69,7 +69,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
       ref={containerRef}
       id={SECTION_IDS.parallax}
       aria-labelledby="perspectives-heading"
-      className="relative overflow-hidden py-28 text-paper md:py-44"
+      className="relative overflow-hidden py-20 text-paper md:py-44"
     >
       {/* Стационарные вертикальные зоны ambient-фона по рядам галереи (без джиттера параллакса) */}
       <div
@@ -109,7 +109,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
           </p>
         </div>
 
-        {/* Мобильная сетка 2 колонки без параллакса */}
+        {/* Мобильная сетка 2 колонки с тактильным откликом нажатия */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:hidden">
           {flatPhotos.slice(0, 8).map((photo) => (
             <button
@@ -117,7 +117,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
               type="button"
               onClick={() => handleOpen(photo)}
               aria-label={`Open ${photo.title}`}
-              className="group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
+              className="pressable group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
             >
               <img
                 src={photo.src}

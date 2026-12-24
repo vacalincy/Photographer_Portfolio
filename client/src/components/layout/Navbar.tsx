@@ -382,7 +382,7 @@ export default function Navbar({
                       },
                     }
               }
-              className="fixed inset-y-0 right-0 z-50 flex h-dvh w-full max-w-[390px] flex-col justify-between overflow-hidden rounded-none bg-white/[0.06] px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.5rem+env(safe-area-inset-top,0px))] text-paper shadow-[inset_1px_0_0_rgba(255,255,255,0.12)] outline-none backdrop-blur-2xl backdrop-saturate-125 sm:px-7 sm:py-7"
+              className="fixed inset-y-0 right-0 z-50 flex h-dvh w-[min(88vw,390px)] flex-col justify-between overflow-hidden rounded-none bg-white/[0.06] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-paper shadow-[inset_1px_0_0_rgba(255,255,255,0.12)] outline-none backdrop-blur-2xl backdrop-saturate-125 sm:px-7 sm:py-7"
             >
               {/* Мягкий стеклянный блик в верхнем левом углу карточки */}
               <div

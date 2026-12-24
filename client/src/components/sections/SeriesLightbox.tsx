@@ -50,8 +50,9 @@ function getViewport(): ViewportSize {
  */
 function getFullPhotoBox(ratio: number, { vw, vh }: ViewportSize): CardBox {
   const safeRatio = Number.isFinite(ratio) && ratio > 0.2 ? ratio : 0.75
-  const maxH = Math.min(vh * 0.78, 1600)
-  const maxW = Math.min(vw * 0.76, 1900)
+  const isMobile = vw < 640
+  const maxH = Math.min(vh * (isMobile ? 0.68 : 0.78), 1600)
+  const maxW = Math.min(vw * (isMobile ? 0.84 : 0.76), 1900)
 
   const targetArea = maxH * 0.75 * maxH
   const rawW = Math.sqrt(targetArea * safeRatio)
@@ -543,9 +544,11 @@ export default function SeriesLightbox({
     }
   }
 
-  const visibleSlots = [
-    -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8,
-  ].map((offset) => windowCenter + offset)
+  const visibleSlots = (
+    viewport.vw < 640
+      ? [-3, -2, -1, 0, 1, 2, 3]
+      : [-8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8]
+  ).map((offset) => windowCenter + offset)
 
   return (
     <AnimatePresence>

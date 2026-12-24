@@ -28,7 +28,7 @@ export default function Hero() {
       ref={containerRef}
       id={SECTION_IDS.home}
       aria-label={SITE.name}
-      className="relative h-svh min-h-[620px] w-full overflow-hidden bg-canvas"
+      className="relative h-svh min-h-[560px] w-full overflow-hidden bg-canvas"
     >
       {/* Высокий слой портрета с запасом сверху/снизу для глубокого параллакса без зазоров */}
       <motion.div

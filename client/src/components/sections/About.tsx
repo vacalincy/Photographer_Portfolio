@@ -130,7 +130,7 @@ export default function About() {
     <section
       id={SECTION_IDS.about}
       aria-labelledby="about-heading"
-      className="px-6 py-24 text-paper md:px-12 md:py-36"
+      className="px-5 py-20 text-paper sm:px-6 md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Верхний блок: имя, текст и pill-кнопка слева + реальный портрет Милана справа */}
@@ -203,7 +203,7 @@ export default function About() {
               data-ambient-zone="true"
               data-ambient-src={IMAGES.sections.milanPortrait}
               data-ambient-mono="true"
-              className="group mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] md:ml-auto md:mr-0"
+              className="group mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] sm:max-w-[400px] md:ml-auto md:mr-0 md:max-w-[460px]"
             >
               <img
                 src={IMAGES.sections.milanPortrait}
@@ -217,7 +217,7 @@ export default function About() {
         </div>
 
         {/* Нижние 4 блока с волновым проявлением и тактильным откликом при наведении */}
-        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-10">
+        <div className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 sm:gap-8 md:mt-16 lg:grid-cols-4 lg:gap-10">
           {HIGHLIGHTS.map((item, idx) => (
             <motion.div
               key={item.title}
@@ -238,7 +238,7 @@ export default function About() {
                 delay: reduced ? 0 : (cardDelays[idx] ?? 0.25),
                 ease: EASE_OUT,
               }}
-              className="group rounded-2xl p-4 -m-4 transition-colors duration-300 hover:bg-white/[0.035]"
+              className="group rounded-2xl transition-colors duration-300 sm:-m-4 sm:p-4 sm:hover:bg-white/[0.035]"
             >
               <div className="mb-4 inline-flex text-paper/80 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:text-paper">
                 {item.icon}

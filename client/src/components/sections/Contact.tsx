@@ -203,7 +203,7 @@ export default function Contact() {
     <section
       id={SECTION_IDS.contact}
       aria-labelledby="contact-heading"
-      className="px-6 pb-12 pt-40 text-paper md:px-12 md:pb-16 md:pt-52"
+      className="px-5 pb-12 pt-24 text-paper sm:px-6 md:px-12 md:pb-16 md:pt-52"
     >
       <div className="mx-auto max-w-[1440px]">
         {/* Спокойный заголовок над витриной формы с побуквенным проявлением */}
@@ -496,7 +496,7 @@ export default function Contact() {
                                   />
                                 )}
                                 <span
-                                  className={`pressable relative z-10 inline-flex min-h-[40px] items-center rounded-xl px-3.5 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.11em] transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-paper ${
+                                  className={`pressable relative z-10 inline-flex min-h-[42px] items-center rounded-xl px-3 py-2 font-sans text-[11px] font-medium uppercase tracking-[0.11em] transition-colors duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-paper sm:min-h-[40px] sm:px-3.5 ${
                                     checked
                                       ? 'text-ink'
                                       : 'text-paper/65 hover:text-paper'
