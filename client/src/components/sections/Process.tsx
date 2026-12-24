@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AnimatePresence,
   motion,
@@ -30,6 +30,41 @@ export default function Process() {
 
   const deckRef = useRef<HTMLDivElement>(null);
   const deckRectRef = useRef<DOMRect | null>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
+
+  // На мобильном / узком экране (где карточки идут столбиком) активный шаг переключается автоматически при прокрутке к центру экрана
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    let observer: IntersectionObserver | null = null;
+
+    const setup = () => {
+      observer?.disconnect();
+      observer = null;
+      if (!mq.matches) return;
+
+      const cards = cardRefs.current.filter((el): el is HTMLElement => el !== null);
+      if (cards.length === 0) return;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const hit = entries.find((entry) => entry.isIntersecting);
+          if (!hit) return;
+          const idx = cards.indexOf(hit.target as HTMLElement);
+          if (idx !== -1) setActiveStep(idx);
+        },
+        { rootMargin: "-42% 0px -42% 0px", threshold: 0 },
+      );
+
+      cards.forEach((card) => observer?.observe(card));
+    };
+
+    setup();
+    mq.addEventListener("change", setup);
+    return () => {
+      observer?.disconnect();
+      mq.removeEventListener("change", setup);
+    };
+  }, [modeId]);
 
   // Пружинный студийный свет за карточками без чтения DOM на каждый mousemove
   const rawX = useMotionValue(360);
@@ -200,6 +235,9 @@ export default function Process() {
               return (
                 <article
                   key={step.number}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
                   tabIndex={0}
                   onMouseEnter={() => setActiveStep(idx)}
                   onFocus={() => setActiveStep(idx)}

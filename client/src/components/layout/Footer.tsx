@@ -44,56 +44,39 @@ export default function Footer({ onNavigateSection }: FooterProps) {
         transition={{ duration: reduced ? 0.2 : 0.56, ease: EASE_OUT }}
         className="mx-auto flex max-w-[1440px] flex-col items-center"
       >
-        {/* Мобильная раскладка: логотип M слева + 2 ровных столбика ссылок справа */}
-        <div className="grid w-full grid-cols-[auto_1fr] items-start gap-8 md:hidden">
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label={`${SITE.name} — Back to top`}
-            className="pressable inline-flex min-h-[44px] items-center justify-self-start hover:opacity-75"
-          >
-            <img
-              src={IMAGES.logo.main}
-              alt={`${SITE.name} monogram`}
-              width={342}
-              height={225}
-              className="h-7 w-auto"
-            />
-          </button>
+        {/* Мобильная раскладка: два симметричных столбика ссылок по центру, а логотип M — внизу рядом с иконками */}
+        <div className="grid w-full max-w-[340px] grid-cols-2 justify-items-center gap-x-8 md:hidden">
+          <nav aria-label="Footer primary links" className="flex flex-col items-start">
+            {FOOTER_LEFT.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleNavClick(item.href)
+                }}
+                className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1 justify-self-end text-left">
-            <nav aria-label="Footer primary links" className="flex flex-col">
-              {FOOTER_LEFT.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleNavClick(item.href)
-                  }}
-                  className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-
-            <nav aria-label="Footer secondary links" className="flex flex-col">
-              {FOOTER_RIGHT.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    handleNavClick(item.href)
-                  }}
-                  className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
+          <nav aria-label="Footer secondary links" className="flex flex-col items-start">
+            {FOOTER_RIGHT.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  handleNavClick(item.href)
+                }}
+                className="pressable inline-flex min-h-[40px] items-center font-display text-[11px] font-normal uppercase tracking-[0.18em] text-paper/75 transition-opacity duration-200 hover:text-paper"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
 
         {/* Десктоп: симметричная 3-колоночная сетка с логотипом M по центру */}
@@ -152,8 +135,22 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </nav>
         </div>
 
-        {/* Круглые кнопки соцсетей + Uiverse кнопка Back to Top */}
-        <div className="mt-10 flex items-center justify-center gap-3">
+        {/* Круглые кнопки соцсетей + Uiverse кнопка Back to Top (на мобильном логотип M в этом же ряду) */}
+        <div className="mt-9 flex items-center justify-center gap-3 md:mt-10">
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label={`${SITE.name} — Back to top`}
+            className="pressable mr-2 inline-flex min-h-[44px] items-center hover:opacity-75 md:hidden"
+          >
+            <img
+              src={IMAGES.logo.main}
+              alt={`${SITE.name} monogram`}
+              width={342}
+              height={225}
+              className="h-6 w-auto"
+            />
+          </button>
           <a
             href={CONTACT.instagram.url}
             target="_blank"
