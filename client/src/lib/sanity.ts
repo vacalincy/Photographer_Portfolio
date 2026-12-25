@@ -1,5 +1,5 @@
 import { createClient } from '@sanity/client'
-import imageUrlBuilder from '@sanity/image-url'
+import { createImageUrlBuilder } from '@sanity/image-url'
 
 export const SANITY_PROJECT_ID = 'asnf4drn'
 export const SANITY_DATASET = 'production'
@@ -21,7 +21,7 @@ export const sanityClient = createClient({
   },
 })
 
-const builder = imageUrlBuilder(sanityClient)
+const builder = createImageUrlBuilder(sanityClient)
 type SanityImageInput = Parameters<typeof builder.image>[0]
 
 export type SanityImageWithHotspot = {
