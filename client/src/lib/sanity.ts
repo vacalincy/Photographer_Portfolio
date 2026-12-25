@@ -13,7 +13,8 @@ export const sanityClient = createClient({
   projectId: SANITY_PROJECT_ID,
   dataset: SANITY_DATASET,
   apiVersion: '2025-01-01',
-  useCdn: !isVisualEditingEnabled,
+  useCdn: false,
+  perspective: 'published',
   stega: {
     enabled: isVisualEditingEnabled,
     studioUrl: 'https://milan-portfolio.sanity.studio',
