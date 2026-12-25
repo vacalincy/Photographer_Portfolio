@@ -21,7 +21,7 @@ import {
   sanityClient,
   type SanityImageWithHotspot,
 } from '@/lib/sanity'
-import type { FeaturedSeries, GalleryPhoto } from '@/types'
+import type { FeaturedSeries, GalleryPhoto, PhotoLayoutSize } from '@/types'
 
 export type PortfolioContent = {
   site: {
@@ -177,6 +177,7 @@ const SANITY_QUERY = `{
     alt,
     image,
     mono,
+    layoutSize,
     showInAdditional,
     "seriesSlug": series->seriesId.current,
     "seriesTag": series->tag
@@ -237,6 +238,7 @@ type SanityPayload = {
     alt?: string
     image?: SanityImageWithHotspot
     mono?: boolean
+    layoutSize?: PhotoLayoutSize
     showInAdditional?: boolean
     seriesSlug?: string
     seriesTag?: string
@@ -273,6 +275,7 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
               category: item.seriesSlug || 'portraits',
               position: hotspotToObjectPosition(item.image?.hotspot),
               mono: Boolean(item.mono),
+              layoutSize: item.layoutSize ?? 'auto',
             }))
 
           const mappedSeries: FeaturedSeries[] = (data.series ?? [])

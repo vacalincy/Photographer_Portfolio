@@ -8,6 +8,14 @@ export type ContactMethod =
 
 export type SeriesId = string
 
+export type PhotoLayoutSize =
+  | 'auto'
+  | 'full-wide'
+  | 'centered-feature'
+  | 'two-vertical'
+  | 'two-wide'
+  | 'three-columns'
+
 export interface GalleryPhoto {
   id: string
   src: string
@@ -18,6 +26,7 @@ export interface GalleryPhoto {
   category: SeriesId
   position?: string
   mono?: boolean
+  layoutSize?: PhotoLayoutSize
 }
 
 export interface FeaturedSeries {

@@ -1,9 +1,16 @@
 import { defineConfig } from 'sanity'
-import { structureTool } from 'sanity/structure'
+import { structureTool, type DefaultDocumentNodeResolver } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
 import { schemaTypes } from './schemaTypes'
+import { LiveSitePreview } from './components/LiveSitePreview'
 
 const SINGLETON_TYPES = new Set(['siteSettings', 'aboutSection', 'processSection'])
+
+const defaultDocumentNode: DefaultDocumentNodeResolver = (S) =>
+  S.document().views([
+    S.view.form().title('Edit'),
+    S.view.component(LiveSitePreview).title('Live Website'),
+  ])
 
 export default defineConfig({
   name: 'default',
@@ -12,17 +19,27 @@ export default defineConfig({
   dataset: 'production',
   plugins: [
     structureTool({
+      defaultDocumentNode,
       structure: (S) =>
         S.list()
           .title('Portfolio Content')
           .items([
+            S.listItem()
+              .title('Live Website')
+              .id('liveWebsite')
+              .child(S.component(LiveSitePreview).title('Live Website')),
+            S.divider(),
             S.listItem()
               .title('Site & Hero')
               .id('siteSettings')
               .child(
                 S.document()
                   .schemaType('siteSettings')
-                  .documentId('siteSettings'),
+                  .documentId('siteSettings')
+                  .views([
+                    S.view.form().title('Edit'),
+                    S.view.component(LiveSitePreview).title('Live Website'),
+                  ]),
               ),
             S.listItem()
               .title('About Photographer')
@@ -30,7 +47,11 @@ export default defineConfig({
               .child(
                 S.document()
                   .schemaType('aboutSection')
-                  .documentId('aboutSection'),
+                  .documentId('aboutSection')
+                  .views([
+                    S.view.form().title('Edit'),
+                    S.view.component(LiveSitePreview).title('Live Website'),
+                  ]),
               ),
             S.listItem()
               .title('How We’ll Work Together')
@@ -38,10 +59,50 @@ export default defineConfig({
               .child(
                 S.document()
                   .schemaType('processSection')
-                  .documentId('processSection'),
+                  .documentId('processSection')
+                  .views([
+                    S.view.form().title('Edit'),
+                    S.view.component(LiveSitePreview).title('Live Website'),
+                  ]),
               ),
             S.divider(),
-            S.documentTypeListItem('series').title('Photography Series'),
+            S.listItem()
+              .title('Categories & Galleries')
+              .id('categoriesAndGalleries')
+              .child(
+                S.documentTypeList('series')
+                  .title('Categories')
+                  .defaultOrdering([{ field: 'order', direction: 'asc' }])
+                  .child((seriesId) =>
+                    S.list()
+                      .title('Category')
+                      .items([
+                        S.listItem()
+                          .title('Cover, Title & Intro Text')
+                          .child(
+                            S.document()
+                              .schemaType('series')
+                              .documentId(seriesId)
+                              .views([
+                                S.view.form().title('Edit'),
+                                S.view
+                                  .component(LiveSitePreview)
+                                  .title('Live Website'),
+                              ]),
+                          ),
+                        S.listItem()
+                          .title('Photos in this Category')
+                          .child(
+                            S.documentList()
+                              .title('Photos in this Category')
+                              .schemaType('photo')
+                              .filter('_type == "photo" && series._ref == $seriesId')
+                              .params({ seriesId })
+                              .defaultOrdering([{ field: 'order', direction: 'asc' }]),
+                          ),
+                      ]),
+                  ),
+              ),
             S.documentTypeListItem('photo').title('All Photos'),
           ]),
     }),

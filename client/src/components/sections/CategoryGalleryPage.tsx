@@ -88,8 +88,14 @@ function buildEditorialRows(
 
   while (cursor < indexed.length) {
     const remaining = indexed.length - cursor;
-    const mode = pattern[step % pattern.length];
-    step++;
+    const explicitSize = indexed[cursor].photo.layoutSize;
+    const mode =
+      explicitSize && explicitSize !== "auto"
+        ? explicitSize
+        : pattern[step % pattern.length];
+    if (!explicitSize || explicitSize === "auto") {
+      step++;
+    }
 
     if (mode === "full-wide") {
       rows.push({ kind: "full-wide", items: [indexed[cursor]] });
