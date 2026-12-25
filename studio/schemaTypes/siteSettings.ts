@@ -13,9 +13,14 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'role',
-      title: 'Subtitle under Name (Hero)',
+      title: 'Subtitle under Name (EN)',
       type: 'string',
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'roleDe',
+      title: 'Subtitle under Name (DE)',
+      type: 'string',
     }),
     defineField({
       name: 'heroImage',
@@ -26,12 +31,22 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'location',
-      title: 'Location',
+      title: 'Location (EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'locationDe',
+      title: 'Location (DE)',
       type: 'string',
     }),
     defineField({
       name: 'availability',
-      title: 'Availability Note',
+      title: 'Availability Note (EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'availabilityDe',
+      title: 'Availability Note (DE)',
       type: 'string',
     }),
     defineField({
@@ -51,23 +66,44 @@ export const siteSettings = defineType({
     }),
     defineField({
       name: 'additionalHeading',
-      title: 'Additional Work Heading',
+      title: 'Additional Work Heading (EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'additionalHeadingDe',
+      title: 'Additional Work Heading (DE)',
       type: 'string',
     }),
     defineField({
       name: 'additionalSubtitle',
-      title: 'Additional Work Subtitle',
+      title: 'Additional Work Subtitle (EN)',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'additionalSubtitleDe',
+      title: 'Additional Work Subtitle (DE)',
       type: 'text',
       rows: 2,
     }),
     defineField({
       name: 'contactHeadingLead',
-      title: 'Contact Heading (Main part)',
+      title: 'Contact Heading (Main part, EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'contactHeadingLeadDe',
+      title: 'Contact Heading (Main part, DE)',
       type: 'string',
     }),
     defineField({
       name: 'contactHeadingAccent',
-      title: 'Contact Heading (Italic part)',
+      title: 'Contact Heading (Italic part, EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'contactHeadingAccentDe',
+      title: 'Contact Heading (Italic part, DE)',
       type: 'string',
     }),
   ],

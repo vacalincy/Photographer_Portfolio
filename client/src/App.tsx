@@ -13,6 +13,7 @@ import LongExposureCursor from '@/components/ui/LongExposureCursor'
 import AmbientBackdrop from '@/components/ui/AmbientBackdrop'
 import { SECTION_IDS } from '@/constants'
 import { PortfolioContentProvider, usePortfolioContent } from '@/hooks/usePortfolioContent'
+import { LanguageProvider } from '@/hooks/useLanguage'
 import { isVisualEditingEnabled } from '@/lib/sanity'
 import type { GalleryPhoto, SeriesId } from '@/types'
 import { scrollToSection } from '@/utils'
@@ -154,8 +155,10 @@ function PortfolioShell() {
 
 export default function App() {
   return (
-    <PortfolioContentProvider>
-      <PortfolioShell />
-    </PortfolioContentProvider>
+    <LanguageProvider>
+      <PortfolioContentProvider>
+        <PortfolioShell />
+      </PortfolioContentProvider>
+    </LanguageProvider>
   )
 }

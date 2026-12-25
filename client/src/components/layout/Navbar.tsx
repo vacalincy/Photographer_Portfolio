@@ -11,6 +11,7 @@ import {
   SECTION_IDS,
 } from '@/constants'
 import { usePortfolioContent } from '@/hooks/usePortfolioContent'
+import { useLanguage } from '@/hooks/useLanguage'
 import type { SeriesId } from '@/types'
 import { scrollToSection } from '@/utils'
 
@@ -159,12 +160,6 @@ const MENU_ITEMS: readonly MenuItem[] = [
   },
 ] as const
 
-const SERIES_LABELS: Record<SeriesId, string> = {
-  portraits: 'Portraits',
-  'creative-portraits': 'Creative Portraits',
-  'landscapes-cities': 'Landscapes & Cities',
-}
-
 type NavbarProps = {
   activeSeriesId?: SeriesId | null
   onNavigateSection?: (id: string) => void
@@ -177,7 +172,17 @@ export default function Navbar({
   onOpenSeries,
 }: NavbarProps) {
   const reduced = Boolean(useReducedMotion())
-  const { site, series } = usePortfolioContent()
+  const { site, series, ui } = usePortfolioContent()
+  const { lang, setLang } = useLanguage()
+
+  const navLabelById: Record<string, string> = {
+    [SECTION_IDS.home]: ui.nav.home,
+    [SECTION_IDS.about]: ui.nav.about,
+    [SECTION_IDS.projects]: ui.nav.projects,
+    [SECTION_IDS.process]: ui.nav.process,
+    [SECTION_IDS.parallax]: ui.nav.additional,
+    [SECTION_IDS.contact]: ui.nav.contact,
+  }
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState<string>(SECTION_IDS.home)
   const [copiedEmail, setCopiedEmail] = useState(false)
@@ -476,7 +481,7 @@ export default function Navbar({
                               >
                                 {item.icon}
                               </span>
-                              <span>{item.label}</span>
+                              <span>{navLabelById[item.id] ?? item.label}</span>
                             </span>
 
                             <span
@@ -520,7 +525,7 @@ export default function Navbar({
                                 <span className="font-sans text-[11px] font-medium tabular-nums text-paper/35 group-hover:text-paper/65">
                                   {item.index}
                                 </span>
-                                <span>{SERIES_LABELS[item.id] ?? item.title}</span>
+                                <span>{item.title}</span>
                               </span>
 
                               <span
@@ -538,11 +543,42 @@ export default function Navbar({
                 )}
               </div>
 
+              {/* Переключатель языка DE / EN */}
+              <div className="relative z-10 flex items-center justify-between rounded-2xl bg-white/[0.04] px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
+                <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-paper/45">
+                  {ui.nav.language}
+                </span>
+                <div
+                  role="group"
+                  aria-label={ui.nav.language}
+                  className="inline-flex rounded-full bg-white/[0.06] p-0.5"
+                >
+                  {(['de', 'en'] as const).map((code) => {
+                    const active = lang === code
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        onClick={() => setLang(code)}
+                        aria-pressed={active}
+                        className={`rounded-full px-3 py-1 font-sans text-[11px] font-medium uppercase tracking-[0.12em] transition-colors duration-200 ${
+                          active
+                            ? 'bg-paper text-ink shadow-sm'
+                            : 'text-paper/65 hover:text-paper'
+                        }`}
+                      >
+                        {code}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
               {/* 3. Нижний стеклянный блок быстрых контактов */}
               <div className="relative z-10 space-y-2 rounded-2xl bg-white/[0.05] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <div className="px-1">
                   <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-paper/40">
-                    Quick Contact
+                    {ui.nav.quickContact}
                   </span>
                 </div>
 
@@ -555,7 +591,7 @@ export default function Navbar({
                   >
                     <span className="truncate">{site.email}</span>
                     <span className="shrink-0 rounded-full bg-white/[0.1] px-2 py-0.5 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-paper/85">
-                      {copiedEmail ? 'Copied' : 'Copy'}
+                      {copiedEmail ? ui.nav.language === 'Sprache' ? 'Kopiert' : 'Copied' : ui.nav.language === 'Sprache' ? 'Kopieren' : 'Copy'}
                     </span>
                   </button>
 

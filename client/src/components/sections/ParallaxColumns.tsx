@@ -19,7 +19,7 @@ type ParallaxColumnsProps = {
 
 export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
   const reduced = Boolean(useReducedMotion());
-  const { photos, additionalPhotoIds, site } = usePortfolioContent();
+  const { photos, additionalPhotoIds, site, ui } = usePortfolioContent();
   const containerRef = useRef<HTMLElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -164,7 +164,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                     className="pointer-events-none absolute inset-0 bg-[#0D0D0D]/0 transition-colors duration-300 group-hover:bg-[#0D0D0D]/25"
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden items-center justify-end p-5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
-                    <span className="eyebrow text-paper/80">View →</span>
+                    <span className="eyebrow text-paper/80">{ui.additional.view}</span>
                   </div>
                 </button>
               ))}

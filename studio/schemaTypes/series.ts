@@ -27,13 +27,23 @@ export const series = defineType({
     }),
     defineField({
       name: 'title',
-      title: 'Series Title',
+      title: 'Series Title (EN)',
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'titleDe',
+      title: 'Series Title (DE)',
+      type: 'string',
+    }),
+    defineField({
       name: 'subtitle',
-      title: 'Series Subtitle',
+      title: 'Series Subtitle (EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'subtitleDe',
+      title: 'Series Subtitle (DE)',
       type: 'string',
     }),
     defineField({
@@ -43,7 +53,13 @@ export const series = defineType({
     }),
     defineField({
       name: 'editorialCopy',
-      title: 'Intro Paragraphs on Category Page',
+      title: 'Intro Paragraphs on Category Page (EN)',
+      type: 'array',
+      of: [{ type: 'text', rows: 3 }],
+    }),
+    defineField({
+      name: 'editorialCopyDe',
+      title: 'Intro Paragraphs on Category Page (DE)',
       type: 'array',
       of: [{ type: 'text', rows: 3 }],
     }),

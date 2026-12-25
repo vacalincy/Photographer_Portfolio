@@ -3,26 +3,26 @@ import { EASE_OUT, IMAGES, SECTION_IDS } from '@/constants'
 import { usePortfolioContent } from '@/hooks/usePortfolioContent'
 import { scrollToSection } from '@/utils'
 
-const FOOTER_LEFT = [
-  { label: 'Home', href: `#${SECTION_IDS.home}` },
-  { label: 'Projects', href: `#${SECTION_IDS.projects}` },
-  { label: 'About', href: `#${SECTION_IDS.about}` },
-] as const
-
-const FOOTER_RIGHT = [
-  { label: 'Additional', href: `#${SECTION_IDS.parallax}` },
-  { label: 'Process', href: `#${SECTION_IDS.process}` },
-  { label: 'Contact', href: `#${SECTION_IDS.contact}` },
-] as const
-
 type FooterProps = {
   onNavigateSection?: (id: string) => void
 }
 
 export default function Footer({ onNavigateSection }: FooterProps) {
   const reduced = Boolean(useReducedMotion())
-  const { site } = usePortfolioContent()
+  const { site, ui } = usePortfolioContent()
   const year = new Date().getFullYear()
+
+  const footerLeft = [
+    { label: ui.nav.home, href: `#${SECTION_IDS.home}` },
+    { label: ui.nav.projects, href: `#${SECTION_IDS.projects}` },
+    { label: ui.nav.about, href: `#${SECTION_IDS.about}` },
+  ] as const
+
+  const footerRight = [
+    { label: ui.nav.additional, href: `#${SECTION_IDS.parallax}` },
+    { label: ui.nav.process, href: `#${SECTION_IDS.process}` },
+    { label: ui.nav.contact, href: `#${SECTION_IDS.contact}` },
+  ] as const
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
@@ -49,7 +49,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
         {/* Мобильная раскладка: два симметричных столбика ссылок по центру, а логотип M — внизу рядом с иконками */}
         <div className="grid w-full max-w-[340px] grid-cols-2 justify-items-center gap-x-8 md:hidden">
           <nav aria-label="Footer primary links" className="flex flex-col items-start">
-            {FOOTER_LEFT.map((item) => (
+            {footerLeft.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -65,7 +65,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </nav>
 
           <nav aria-label="Footer secondary links" className="flex flex-col items-start">
-            {FOOTER_RIGHT.map((item) => (
+            {footerRight.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -87,7 +87,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
             aria-label="Footer left navigation"
             className="flex flex-wrap items-center justify-end gap-9"
           >
-            {FOOTER_LEFT.map((item) => (
+            {footerLeft.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
@@ -121,7 +121,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
             aria-label="Footer right navigation"
             className="flex flex-wrap items-center justify-start gap-9"
           >
-            {FOOTER_RIGHT.map((item) => (
+            {footerRight.map((item) => (
               <a
                 key={item.href}
                 href={item.href}

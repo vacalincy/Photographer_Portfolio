@@ -22,12 +22,6 @@ import type { ContactMethod } from '@/types'
 
 type FieldName = 'name' | 'email' | 'contactDetail' | 'message'
 
-const BOOKING_NOTES = [
-  'Base: Linz, Austria (available for travel by arrangement)',
-  'Pricing & format discussed personally, curated or spontaneous',
-  '100% personal reply directly from me, no automated lists',
-] as const
-
 function StarIcon() {
   return (
     <svg
@@ -46,7 +40,7 @@ function StarIcon() {
 
 export default function Contact() {
   const reduced = Boolean(useReducedMotion())
-  const { site } = usePortfolioContent()
+  const { site, ui } = usePortfolioContent()
   const { formData, state, handleChange, handleSubmit, reset } = useContactForm()
   const [sentVia, setSentVia] = useState<ContactMethod>('Email')
   const [copiedEmail, setCopiedEmail] = useState(false)
@@ -102,19 +96,15 @@ export default function Contact() {
   ): string => {
     if (el.validity.valid) return ''
     if (el.validity.valueMissing) {
-      if (el.name === 'name') return 'Please enter your name.'
-      if (el.name === 'email') return 'Please enter your email address.'
-      if (el.name === 'contactDetail') {
-        return isPhoneLike
-          ? 'Please enter your phone number so I can reach you.'
-          : `Please enter your ${formData.preferredContact} handle or number.`
-      }
-      return 'Tell me a few words about your shoot idea or timing.'
+      if (el.name === 'name') return ui.contact.validationName
+      if (el.name === 'email') return ui.contact.validationEmail
+      if (el.name === 'contactDetail') return ui.contact.validationDetail
+      return ui.contact.validationMessage
     }
     if (el.validity.typeMismatch && el.name === 'email') {
-      return 'Enter a valid email address in the format you@example.com.'
+      return ui.contact.validationEmail
     }
-    return 'Please check this field.'
+    return ui.contact.validationMessage
   }
 
   // Валидация только после завершения ввода (blur) и мгновенное снятие ошибки при исправлении (input)
@@ -245,8 +235,8 @@ export default function Contact() {
                   delay={0.08}
                   stagger={0.02}
                   segments={[
-                    { text: 'Have an idea? ' },
-                    { text: 'Tell me.', className: 'italic text-paper/50' },
+                    { text: `${ui.contact.panelHeadingLead} ` },
+                    { text: ui.contact.panelHeadingAccent, className: 'italic text-paper/50' },
                   ]}
                   className="font-serif text-[clamp(1.65rem,2.6vw,2.25rem)] font-normal leading-[1.08] tracking-[-0.01em] text-paper"
                 />
@@ -255,13 +245,11 @@ export default function Contact() {
                   {...reveal(0.16)}
                   className="mt-4 max-w-[42ch] text-pretty font-sans text-sm font-light leading-[1.68] text-paper/68 md:text-[0.95rem]"
                 >
-                  Share the mood, visual references or timing you have in mind,
-                  whether you want a planned creative concept or a spontaneous
-                  portrait session.
+                  {ui.contact.panelSubtitle}
                 </motion.p>
 
                 <ul className="mt-8 space-y-3.5">
-                  {BOOKING_NOTES.map((note, idx) => (
+                  {ui.contact.bullets.map((note, idx) => (
                     <motion.li
                       key={note}
                       initial={reduced ? { opacity: 0 } : { opacity: 0, x: -12 }}
@@ -283,7 +271,7 @@ export default function Contact() {
 
               {/* Прямые контакты в один клик (копирование почты + Instagram) */}
               <div className="space-y-3">
-                <p className="eyebrow text-paper/40">Direct channels</p>
+                <p className="eyebrow text-paper/40">{ui.contact.directChannels}</p>
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
@@ -294,7 +282,7 @@ export default function Contact() {
                   >
                     <span className="break-all">{site.email}</span>
                     <span className="rounded-full bg-white/[0.09] px-2.5 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-paper/85">
-                      {copiedEmail ? 'Copied' : 'Copy'}
+                      {copiedEmail ? ui.contact.copied : ui.contact.copy}
                     </span>
                   </button>
 
@@ -414,7 +402,7 @@ export default function Contact() {
                             htmlFor="contact-name"
                             className="eyebrow mb-2 block text-paper/55"
                           >
-                            Your name <span aria-hidden="true">*</span>
+                            {ui.contact.nameLabel}
                           </label>
                           <input
                             id="contact-name"
@@ -431,7 +419,7 @@ export default function Contact() {
                             aria-describedby={
                               fieldErrors.name ? 'contact-name-error' : undefined
                             }
-                            placeholder="Jane Doe"
+                            placeholder={ui.contact.namePlaceholder}
                             className="field-soft"
                           />
                           {fieldErrors.name && (
@@ -449,7 +437,7 @@ export default function Contact() {
                             htmlFor="contact-email"
                             className="eyebrow mb-2 block text-paper/55"
                           >
-                            Email <span aria-hidden="true">*</span>
+                            {ui.contact.emailLabel}
                           </label>
                           <input
                             id="contact-email"
@@ -469,7 +457,7 @@ export default function Contact() {
                             aria-describedby={
                               fieldErrors.email ? 'contact-email-error' : undefined
                             }
-                            placeholder="you@example.com"
+                            placeholder={ui.contact.emailPlaceholder}
                             className="field-soft"
                           />
                           {fieldErrors.email && (
@@ -486,7 +474,7 @@ export default function Contact() {
                       {/* Скользящая пружинная капсула выбора мессенджера (эффект из предыдущего блока) */}
                       <fieldset>
                         <legend className="eyebrow mb-2.5 text-paper/55">
-                          Preferred reply channel
+                          {ui.contact.channelLabel}
                         </legend>
                         <div className="flex flex-wrap gap-1.5 rounded-2xl bg-white/[0.03] p-1.5">
                           {CONTACT_METHODS.map((method) => {
@@ -537,10 +525,8 @@ export default function Contact() {
                               htmlFor="contact-detail"
                               className="eyebrow mb-2 block text-paper/55"
                             >
-                              {formData.preferredContact === 'Phone / SMS'
-                                ? 'Phone number'
-                                : `${formData.preferredContact} handle or number`}{' '}
-                              <span aria-hidden="true">*</span>
+                              {ui.contact.detailLabelByMethod[formData.preferredContact] ??
+                                `${formData.preferredContact} *`}
                             </label>
                             <input
                               id="contact-detail"
@@ -566,7 +552,9 @@ export default function Contact() {
                                   : undefined
                               }
                               placeholder={
-                                isPhoneLike ? '+43 ...' : '@username or +43 ...'
+                                ui.contact.detailPlaceholderByMethod[
+                                  formData.preferredContact
+                                ] ?? '+43 ...'
                               }
                               className="field-soft"
                             />
@@ -587,7 +575,7 @@ export default function Contact() {
                           htmlFor="contact-message"
                           className="eyebrow mb-2 block text-paper/55"
                         >
-                          Shoot details <span aria-hidden="true">*</span>
+                          {ui.contact.messageLabel}
                         </label>
                         <textarea
                           id="contact-message"
@@ -602,7 +590,7 @@ export default function Contact() {
                           aria-describedby={
                             fieldErrors.message ? 'contact-message-error' : undefined
                           }
-                          placeholder="Tell me about dates, location, mood or spontaneous timing..."
+                          placeholder={ui.contact.messagePlaceholder}
                           className="field-soft resize-none"
                         />
                         {fieldErrors.message && (
@@ -625,7 +613,7 @@ export default function Contact() {
                             <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
                           </svg>
                           <span className="text">
-                            {loading ? 'Sending...' : 'Send Inquiry'}
+                            {loading ? ui.contact.sending : ui.contact.submit}
                           </span>
                           <span aria-hidden="true" className="circle" />
                           <svg viewBox="0 0 24 24" aria-hidden="true" className="arr-1">
@@ -635,7 +623,7 @@ export default function Contact() {
 
                         {state === 'error' ? (
                           <p role="alert" className="font-sans text-xs text-accent">
-                            Could not send right now. Please write directly to{' '}
+                            {ui.contact.errorFallback}{' '}
                             <a
                               href={`mailto:${site.email}`}
                               className="underline underline-offset-2"

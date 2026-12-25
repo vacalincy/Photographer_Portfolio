@@ -207,7 +207,7 @@ export default function CategoryGalleryPage({
   onOpenLightbox,
 }: CategoryGalleryPageProps) {
   const reduced = Boolean(useReducedMotion());
-  const { editorialCopyBySeries } = usePortfolioContent();
+  const { editorialCopyBySeries, ui } = usePortfolioContent();
   const heroRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: heroProgress } = useScroll({
@@ -299,7 +299,7 @@ export default function CategoryGalleryPage({
           className="pressable absolute bottom-6 left-1/2 z-10 flex min-h-[44px] -translate-x-1/2 flex-col items-center gap-1.5 pb-[env(safe-area-inset-bottom,0px)] text-paper/75 hover:text-paper md:bottom-8"
         >
           <span className="font-display text-[11px] font-light uppercase tracking-[0.26em]">
-            Scroll
+            {ui.gallery.scroll}
           </span>
           <svg
             viewBox="0 0 24 14"

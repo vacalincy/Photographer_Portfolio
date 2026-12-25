@@ -13,14 +13,25 @@ export const aboutSection = defineType({
     }),
     defineField({
       name: 'paragraphs',
-      title: 'Bio Paragraphs',
+      title: 'Bio Paragraphs (EN)',
       type: 'array',
       of: [{ type: 'text', rows: 4 }],
       validation: (Rule) => Rule.min(1),
     }),
     defineField({
+      name: 'paragraphsDe',
+      title: 'Bio Paragraphs (DE)',
+      type: 'array',
+      of: [{ type: 'text', rows: 4 }],
+    }),
+    defineField({
       name: 'ctaLabel',
-      title: 'Button Label',
+      title: 'Button Label (EN)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'ctaLabelDe',
+      title: 'Button Label (DE)',
       type: 'string',
     }),
     defineField({
@@ -38,8 +49,10 @@ export const aboutSection = defineType({
         {
           type: 'object',
           fields: [
-            defineField({ name: 'title', title: 'Title', type: 'string', validation: (Rule) => Rule.required() }),
-            defineField({ name: 'description', title: 'Description', type: 'text', rows: 3, validation: (Rule) => Rule.required() }),
+            defineField({ name: 'title', title: 'Title (EN)', type: 'string', validation: (Rule) => Rule.required() }),
+            defineField({ name: 'titleDe', title: 'Title (DE)', type: 'string' }),
+            defineField({ name: 'description', title: 'Description (EN)', type: 'text', rows: 3, validation: (Rule) => Rule.required() }),
+            defineField({ name: 'descriptionDe', title: 'Description (DE)', type: 'text', rows: 3 }),
           ],
           preview: {
             select: { title: 'title', subtitle: 'description' },

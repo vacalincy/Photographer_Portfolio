@@ -3,9 +3,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react'
+import { GERMAN_DEFAULTS, UI_STRINGS, type UiStrings } from '@/constants/i18n'
+import { useLanguage, type Language } from './useLanguage'
 import {
   CONTACT,
   FEATURED_SERIES,
@@ -67,6 +70,7 @@ export type PortfolioContent = {
   photos: GalleryPhoto[]
   additionalPhotoIds: string[]
   editorialCopyBySeries: Record<string, readonly string[]>
+  ui: UiStrings
   refreshContent?: () => Promise<void>
 }
 
@@ -160,6 +164,7 @@ const DEFAULT_CONTENT: PortfolioContent = {
   photos: [],
   additionalPhotoIds: DEFAULT_ADDITIONAL_IDS,
   editorialCopyBySeries: DEFAULT_EDITORIAL_COPY,
+  ui: UI_STRINGS.de,
 }
 
 const FALLBACK_DRIVE_CONTENT: PortfolioContent = {
@@ -187,9 +192,12 @@ const SANITY_QUERY = `{
     "id": seriesId.current,
     index,
     title,
+    titleDe,
     subtitle,
+    subtitleDe,
     tag,
     editorialCopy,
+    editorialCopyDe,
     cover,
     mono
   },
@@ -210,37 +218,70 @@ type SanityPayload = {
   siteSettings?: {
     name?: string
     role?: string
+    roleDe?: string
     location?: string
+    locationDe?: string
     availability?: string
+    availabilityDe?: string
     email?: string
     instagramHandle?: string
     instagramUrl?: string
     heroImage?: SanityImageWithHotspot
     additionalHeading?: string
+    additionalHeadingDe?: string
     additionalSubtitle?: string
+    additionalSubtitleDe?: string
     contactHeadingLead?: string
+    contactHeadingLeadDe?: string
     contactHeadingAccent?: string
+    contactHeadingAccentDe?: string
   } | null
   aboutSection?: {
     heading?: string
     paragraphs?: string[]
+    paragraphsDe?: string[]
     ctaLabel?: string
+    ctaLabelDe?: string
     portrait?: SanityImageWithHotspot
-    highlights?: Array<{ title?: string; description?: string }>
+    highlights?: Array<{
+      title?: string
+      titleDe?: string
+      description?: string
+      descriptionDe?: string
+    }>
   } | null
   processSection?: {
     heading?: string
+    headingDe?: string
     subtitle?: string
+    subtitleDe?: string
     ctaLabel?: string
+    ctaLabelDe?: string
     curated?: {
       label?: string
+      labelDe?: string
       caption?: string
-      steps?: ProcessFlowStep[]
+      captionDe?: string
+      steps?: Array<
+        ProcessFlowStep & {
+          tagDe?: string
+          titleDe?: string
+          descriptionDe?: string
+        }
+      >
     }
     spontaneous?: {
       label?: string
+      labelDe?: string
       caption?: string
-      steps?: ProcessFlowStep[]
+      captionDe?: string
+      steps?: Array<
+        ProcessFlowStep & {
+          tagDe?: string
+          titleDe?: string
+          descriptionDe?: string
+        }
+      >
     }
   } | null
   series?: Array<{
@@ -248,9 +289,12 @@ type SanityPayload = {
     id?: string
     index?: string
     title?: string
+    titleDe?: string
     subtitle?: string
+    subtitleDe?: string
     tag?: string
     editorialCopy?: string[]
+    editorialCopyDe?: string[]
     cover?: SanityImageWithHotspot
     mono?: boolean
   }>
@@ -269,10 +313,49 @@ type SanityPayload = {
 
 const PortfolioContentContext = createContext<PortfolioContent>(DEFAULT_CONTENT)
 
-function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): PortfolioContent {
+function baseForLang(lang: Language, useDriveFallback = false): PortfolioContent {
+  const base = useDriveFallback ? FALLBACK_DRIVE_CONTENT : DEFAULT_CONTENT
+  if (lang === 'en') {
+    return { ...base, ui: UI_STRINGS.en }
+  }
+  const deEditorial: Record<string, readonly string[]> = {
+    ...base.editorialCopyBySeries,
+  }
+  for (const [k, v] of Object.entries(GERMAN_DEFAULTS.series)) {
+    deEditorial[k] = v.editorialCopy
+  }
+  return {
+    ...base,
+    site: {
+      ...base.site,
+      ...GERMAN_DEFAULTS.site,
+    },
+    about: {
+      ...base.about,
+      ...GERMAN_DEFAULTS.about,
+    },
+    process: {
+      ...base.process,
+      ...GERMAN_DEFAULTS.process,
+    },
+    series: base.series.map((item) => {
+      const de = GERMAN_DEFAULTS.series[item.id]
+      return de ? { ...item, title: de.title, subtitle: de.subtitle } : item
+    }),
+    editorialCopyBySeries: deEditorial,
+    ui: UI_STRINGS.de,
+  }
+}
+
+function mapSanityPayload(
+  prev: PortfolioContent,
+  data: SanityPayload,
+  lang: Language,
+): PortfolioContent {
   const s = data.siteSettings
   const a = data.aboutSection
   const p = data.processSection
+  const isDe = lang === 'de'
 
   const mappedPhotos: GalleryPhoto[] = (data.photos ?? [])
     .filter((item) => item.image?.asset?._ref)
@@ -294,15 +377,19 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
     .filter((item) => item.id && item.cover?.asset?._ref)
     .map((item, idx) => {
       const sid = item.id!
+      const deSeries = GERMAN_DEFAULTS.series[sid]
       const matchingIds = mappedPhotos
         .filter((ph) => ph.category === sid)
         .map((ph) => ph.id)
       return {
         id: sid,
         index: item.index || String(idx + 1).padStart(2, '0'),
-        title: item.title || sid.toUpperCase(),
+        title:
+          (isDe ? item.titleDe || deSeries?.title : item.title) ||
+          sid.toUpperCase(),
         tag: item.tag || `#${sid}`,
-        subtitle: item.subtitle || '',
+        subtitle:
+          (isDe ? item.subtitleDe || deSeries?.subtitle : item.subtitle) || '',
         cover: buildSanityImageUrl(item.cover!, 1400, 80),
         coverSrcSet: buildSanitySrcSet(item.cover!, [640, 1080, 1600], 80),
         position: hotspotToObjectPosition(item.cover?.hotspot),
@@ -315,7 +402,14 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
     ...prev.editorialCopyBySeries,
   }
   for (const item of data.series ?? []) {
-    if (item.id && item.editorialCopy && item.editorialCopy.length > 0) {
+    if (!item.id) continue
+    if (isDe) {
+      if (item.editorialCopyDe && item.editorialCopyDe.length > 0) {
+        nextEditorialCopy[item.id] = item.editorialCopyDe
+      } else if (GERMAN_DEFAULTS.series[item.id]) {
+        nextEditorialCopy[item.id] = GERMAN_DEFAULTS.series[item.id].editorialCopy
+      }
+    } else if (item.editorialCopy && item.editorialCopy.length > 0) {
       nextEditorialCopy[item.id] = item.editorialCopy
     }
   }
@@ -324,40 +418,51 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
     .filter((item) => item.showInAdditional && item.image?.asset?._ref)
     .map((item) => item._id)
 
-  const nextCurated =
-    p?.curated?.steps && p.curated.steps.length === 3
-      ? {
-          id: 'сurated' as const,
-          label: p.curated.label || prev.process.modes[0].label,
-          caption: p.curated.caption || prev.process.modes[0].caption,
-          steps: p.curated.steps as unknown as readonly [
-            ProcessFlowStep,
-            ProcessFlowStep,
-            ProcessFlowStep,
-          ],
-        }
-      : prev.process.modes[0]
+  const mapMode = (
+    raw:
+      | NonNullable<SanityPayload['processSection']>['curated']
+      | undefined,
+    fallbackMode: PortfolioContent['process']['modes'][number],
+  ) => {
+    if (!raw?.steps || raw.steps.length !== 3) return fallbackMode
+    return {
+      id: fallbackMode.id,
+      label: (isDe ? raw.labelDe : raw.label) || fallbackMode.label,
+      caption: (isDe ? raw.captionDe : raw.caption) || fallbackMode.caption,
+      steps: raw.steps.map((st, i) => ({
+        number: st.number || fallbackMode.steps[i]?.number || `0${i + 1}`,
+        tag:
+          (isDe ? st.tagDe || fallbackMode.steps[i]?.tag : st.tag) ||
+          fallbackMode.steps[i]?.tag ||
+          '',
+        title:
+          (isDe ? st.titleDe || fallbackMode.steps[i]?.title : st.title) ||
+          fallbackMode.steps[i]?.title ||
+          '',
+        description:
+          (isDe
+            ? st.descriptionDe || fallbackMode.steps[i]?.description
+            : st.description) ||
+          fallbackMode.steps[i]?.description ||
+          '',
+      })) as unknown as readonly [
+        ProcessFlowStep,
+        ProcessFlowStep,
+        ProcessFlowStep,
+      ],
+    }
+  }
 
-  const nextSpontaneous =
-    p?.spontaneous?.steps && p.spontaneous.steps.length === 3
-      ? {
-          id: 'spontaneous' as const,
-          label: p.spontaneous.label || prev.process.modes[1].label,
-          caption: p.spontaneous.caption || prev.process.modes[1].caption,
-          steps: p.spontaneous.steps as unknown as readonly [
-            ProcessFlowStep,
-            ProcessFlowStep,
-            ProcessFlowStep,
-          ],
-        }
-      : prev.process.modes[1]
+  const nextCurated = mapMode(p?.curated, prev.process.modes[0])
+  const nextSpontaneous = mapMode(p?.spontaneous, prev.process.modes[1])
 
   return {
     site: {
       name: s?.name || prev.site.name,
-      role: s?.role || prev.site.role,
-      location: s?.location || prev.site.location,
-      availability: s?.availability || prev.site.availability,
+      role: (isDe ? s?.roleDe : s?.role) || prev.site.role,
+      location: (isDe ? s?.locationDe : s?.location) || prev.site.location,
+      availability:
+        (isDe ? s?.availabilityDe : s?.availability) || prev.site.availability,
       email: s?.email || prev.site.email,
       instagramHandle: s?.instagramHandle || prev.site.instagramHandle,
       instagramUrl: s?.instagramUrl || prev.site.instagramUrl,
@@ -370,19 +475,29 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
       heroPosition: s?.heroImage?.hotspot
         ? hotspotToObjectPosition(s.heroImage.hotspot)
         : prev.site.heroPosition,
-      additionalHeading: s?.additionalHeading || prev.site.additionalHeading,
-      additionalSubtitle: s?.additionalSubtitle || prev.site.additionalSubtitle,
-      contactHeadingLead: s?.contactHeadingLead || prev.site.contactHeadingLead,
+      additionalHeading:
+        (isDe ? s?.additionalHeadingDe : s?.additionalHeading) ||
+        prev.site.additionalHeading,
+      additionalSubtitle:
+        (isDe ? s?.additionalSubtitleDe : s?.additionalSubtitle) ||
+        prev.site.additionalSubtitle,
+      contactHeadingLead:
+        (isDe ? s?.contactHeadingLeadDe : s?.contactHeadingLead) ||
+        prev.site.contactHeadingLead,
       contactHeadingAccent:
-        s?.contactHeadingAccent || prev.site.contactHeadingAccent,
+        (isDe ? s?.contactHeadingAccentDe : s?.contactHeadingAccent) ||
+        prev.site.contactHeadingAccent,
     },
     about: {
       heading: a?.heading || prev.about.heading,
-      paragraphs:
-        a?.paragraphs && a.paragraphs.length > 0
+      paragraphs: isDe
+        ? a?.paragraphsDe && a.paragraphsDe.length > 0
+          ? a.paragraphsDe
+          : prev.about.paragraphs
+        : a?.paragraphs && a.paragraphs.length > 0
           ? a.paragraphs
           : prev.about.paragraphs,
-      ctaLabel: a?.ctaLabel || prev.about.ctaLabel,
+      ctaLabel: (isDe ? a?.ctaLabelDe : a?.ctaLabel) || prev.about.ctaLabel,
       portraitImage: a?.portrait?.asset?._ref
         ? buildSanityImageUrl(a.portrait, 900, 80)
         : prev.about.portraitImage,
@@ -395,16 +510,25 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
       highlights:
         a?.highlights && a.highlights.length > 0
           ? a.highlights.map((h, i) => ({
-              title: h.title || prev.about.highlights[i]?.title || '',
+              title:
+                (isDe
+                  ? h.titleDe || prev.about.highlights[i]?.title
+                  : h.title) ||
+                prev.about.highlights[i]?.title ||
+                '',
               description:
-                h.description || prev.about.highlights[i]?.description || '',
+                (isDe
+                  ? h.descriptionDe || prev.about.highlights[i]?.description
+                  : h.description) ||
+                prev.about.highlights[i]?.description ||
+                '',
             }))
           : prev.about.highlights,
     },
     process: {
-      heading: p?.heading || prev.process.heading,
-      subtitle: p?.subtitle || prev.process.subtitle,
-      ctaLabel: p?.ctaLabel || prev.process.ctaLabel,
+      heading: (isDe ? p?.headingDe : p?.heading) || prev.process.heading,
+      subtitle: (isDe ? p?.subtitleDe : p?.subtitle) || prev.process.subtitle,
+      ctaLabel: (isDe ? p?.ctaLabelDe : p?.ctaLabel) || prev.process.ctaLabel,
       modes: [nextCurated, nextSpontaneous],
     },
     series: mappedSeries.length > 0 ? mappedSeries : prev.series,
@@ -412,25 +536,27 @@ function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): Portfoli
     additionalPhotoIds:
       additionalIds.length > 0 ? additionalIds : prev.additionalPhotoIds,
     editorialCopyBySeries: nextEditorialCopy,
+    ui: UI_STRINGS[lang],
   }
 }
 
-function readCachedContent(): PortfolioContent {
+function readCachedPayload(): SanityPayload | null {
   if (typeof window === 'undefined' || isVisualEditingEnabled) {
-    return DEFAULT_CONTENT
+    return null
   }
   try {
     const raw = window.localStorage.getItem(SANITY_CACHE_KEY)
-    if (!raw) return DEFAULT_CONTENT
-    const parsed = JSON.parse(raw) as SanityPayload
-    return mapSanityPayload(DEFAULT_CONTENT, parsed)
+    if (!raw) return null
+    return JSON.parse(raw) as SanityPayload
   } catch {
-    return DEFAULT_CONTENT
+    return null
   }
 }
 
 export function PortfolioContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<PortfolioContent>(readCachedContent)
+  const { lang } = useLanguage()
+  const [rawPayload, setRawPayload] = useState<SanityPayload | null>(readCachedPayload)
+  const [failed, setFailed] = useState(false)
 
   const loadContent = useCallback(async () => {
     try {
@@ -443,17 +569,24 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
           // ignore quota errors
         }
       }
-      setContent((prev) => mapSanityPayload(prev, data))
+      setRawPayload(data)
+      setFailed(false)
     } catch (err) {
       // При недоступности сети или пустом проекте остаются локальные данные
       console.warn('Sanity fetch skipped, using local content:', err)
-      setContent((prev) => (prev.photos.length > 0 ? prev : FALLBACK_DRIVE_CONTENT))
+      setFailed(true)
     }
   }, [])
 
   useEffect(() => {
     void loadContent()
   }, [loadContent])
+
+  const content = useMemo(() => {
+    const base = baseForLang(lang, failed && !rawPayload)
+    if (!rawPayload) return base
+    return mapSanityPayload(base, rawPayload, lang)
+  }, [lang, rawPayload, failed])
 
   return (
     <PortfolioContentContext.Provider value={{ ...content, refreshContent: loadContent }}>
