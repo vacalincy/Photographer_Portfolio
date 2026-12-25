@@ -22,7 +22,7 @@ export default defineConfig({
   plugins: [
     presentationTool({
       title: 'Visual Editor',
-      previewUrl: 'https://photographer-portfolio-ashen-alpha.vercel.app',
+      previewUrl: 'https://photographer-portfolio-btp.pages.dev',
     }),
     structureTool({
       defaultDocumentNode,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-const LIVE_SITE_URL = 'https://photographer-portfolio-ashen-alpha.vercel.app'
+const LIVE_SITE_URL = 'https://photographer-portfolio-btp.pages.dev'
 
 const DOC_HASH_MAP: Record<string, string> = {
   siteSettings: '',
