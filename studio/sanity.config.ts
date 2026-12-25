@@ -4,6 +4,7 @@ import { presentationTool } from 'sanity/presentation'
 import { visionTool } from '@sanity/vision'
 import { schemaTypes } from './schemaTypes'
 import { LiveSitePreview } from './components/LiveSitePreview'
+import { PhotoOrderBoard } from './components/PhotoOrderBoard'
 
 const SINGLETON_TYPES = new Set(['siteSettings', 'aboutSection', 'processSection'])
 
@@ -83,6 +84,14 @@ export default defineConfig({
                       .title('Category')
                       .items([
                         S.listItem()
+                          .title('Drag & Drop Order & Sizes')
+                          .id(`orderBoard-${seriesId}`)
+                          .child(
+                            S.component(PhotoOrderBoard)
+                              .title('Drag & Drop Order & Sizes')
+                              .options({ mode: 'series', seriesId }),
+                          ),
+                        S.listItem()
                           .title('Cover, Title & Intro Text')
                           .child(
                             S.document()
@@ -112,11 +121,28 @@ export default defineConfig({
               .title('Additional Work')
               .id('additionalWork')
               .child(
-                S.documentList()
-                  .title('Additional Work Photos')
-                  .schemaType('photo')
-                  .filter('_type == "photo" && showInAdditional == true')
-                  .defaultOrdering([{ field: 'order', direction: 'asc' }]),
+                S.list()
+                  .title('Additional Work')
+                  .items([
+                    S.listItem()
+                      .title('Drag & Drop Order')
+                      .id('additionalOrderBoard')
+                      .child(
+                        S.component(PhotoOrderBoard)
+                          .title('Additional Work — Drag & Drop')
+                          .options({ mode: 'additional' }),
+                      ),
+                    S.listItem()
+                      .title('Additional Work Photos')
+                      .id('additionalPhotosList')
+                      .child(
+                        S.documentList()
+                          .title('Additional Work Photos')
+                          .schemaType('photo')
+                          .filter('_type == "photo" && showInAdditional == true')
+                          .defaultOrdering([{ field: 'order', direction: 'asc' }]),
+                      ),
+                  ]),
               ),
             S.documentTypeListItem('photo').title('All Photos'),
           ]),
