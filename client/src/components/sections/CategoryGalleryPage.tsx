@@ -7,6 +7,7 @@ import {
 } from "framer-motion";
 import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT } from "@/constants";
+import { usePortfolioContent } from "@/hooks/usePortfolioContent";
 import type { FeaturedSeries, GalleryPhoto } from "@/types";
 
 type CategoryGalleryPageProps = {
@@ -198,6 +199,7 @@ export default function CategoryGalleryPage({
   onOpenLightbox,
 }: CategoryGalleryPageProps) {
   const reduced = Boolean(useReducedMotion());
+  const { editorialCopyBySeries } = usePortfolioContent();
   const heroRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress: heroProgress } = useScroll({
@@ -210,7 +212,10 @@ export default function CategoryGalleryPage({
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [series.id]);
 
-  const copy = SERIES_EDITORIAL_COPY[series.id];
+  const copy =
+    editorialCopyBySeries[series.id] ??
+    SERIES_EDITORIAL_COPY[series.id as keyof typeof SERIES_EDITORIAL_COPY] ??
+    [];
   const rows = useMemo(
     () => buildEditorialRows(photos, series.cover),
     [photos, series.cover],

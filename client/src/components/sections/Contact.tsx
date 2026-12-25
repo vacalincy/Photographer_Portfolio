@@ -15,9 +15,10 @@ import {
   useSpring,
 } from 'framer-motion'
 import SplitText from '@/components/ui/SplitText'
-import { CONTACT, CONTACT_METHODS, EASE_OUT, SECTION_IDS } from '@/constants'
-import type { ContactMethod } from '@/types'
+import { CONTACT_METHODS, EASE_OUT, SECTION_IDS } from '@/constants'
 import { useContactForm } from '@/hooks/useContactForm'
+import { usePortfolioContent } from '@/hooks/usePortfolioContent'
+import type { ContactMethod } from '@/types'
 
 type FieldName = 'name' | 'email' | 'contactDetail' | 'message'
 
@@ -45,6 +46,7 @@ function StarIcon() {
 
 export default function Contact() {
   const reduced = Boolean(useReducedMotion())
+  const { site } = usePortfolioContent()
   const { formData, state, handleChange, handleSubmit, reset } = useContactForm()
   const [sentVia, setSentVia] = useState<ContactMethod>('Email')
   const [copiedEmail, setCopiedEmail] = useState(false)
@@ -178,12 +180,12 @@ export default function Contact() {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(CONTACT.email)
+      await navigator.clipboard.writeText(site.email)
       setCopiedEmail(true)
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2200)
     } catch {
-      window.location.href = `mailto:${CONTACT.email}`
+      window.location.href = `mailto:${site.email}`
     }
   }
 
@@ -211,8 +213,8 @@ export default function Contact() {
           as="h2"
           id="contact-heading"
           segments={[
-            { text: 'Let’s Create ' },
-            { text: 'Something Real.', className: 'italic text-paper/45' },
+            { text: `${site.contactHeadingLead} ` },
+            { text: site.contactHeadingAccent, className: 'italic text-paper/45' },
           ]}
           stagger={0.022}
           className="font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.015em] text-paper"
@@ -287,22 +289,22 @@ export default function Contact() {
                   <button
                     type="button"
                     onClick={() => void copyEmail()}
-                    aria-label={`Copy email address ${CONTACT.email}`}
+                    aria-label={`Copy email address ${site.email}`}
                     className="pressable inline-flex min-h-[44px] items-center gap-2.5 rounded-full bg-[#0D0D0D]/75 px-4 py-2.5 font-sans text-sm font-light text-paper hover:bg-[#0D0D0D]"
                   >
-                    <span className="break-all">{CONTACT.email}</span>
+                    <span className="break-all">{site.email}</span>
                     <span className="rounded-full bg-white/[0.09] px-2.5 py-0.5 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-paper/85">
                       {copiedEmail ? 'Copied' : 'Copy'}
                     </span>
                   </button>
 
                   <a
-                    href={CONTACT.instagram.url}
+                    href={site.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="pressable inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0D0D0D]/75 px-4 py-2.5 font-sans text-sm font-light text-paper hover:bg-[#0D0D0D]"
                   >
-                    <span>{CONTACT.instagram.handle}</span>
+                    <span>{site.instagramHandle}</span>
                     <span aria-hidden="true" className="text-paper/60">
                       ↗
                     </span>
@@ -635,10 +637,10 @@ export default function Contact() {
                           <p role="alert" className="font-sans text-xs text-accent">
                             Could not send right now. Please write directly to{' '}
                             <a
-                              href={`mailto:${CONTACT.email}`}
+                              href={`mailto:${site.email}`}
                               className="underline underline-offset-2"
                             >
-                              {CONTACT.email}
+                              {site.email}
                             </a>
                             .
                           </p>

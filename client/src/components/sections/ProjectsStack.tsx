@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { FEATURED_SERIES, SECTION_IDS } from '@/constants'
+import { SECTION_IDS } from '@/constants'
+import { usePortfolioContent } from '@/hooks/usePortfolioContent'
 import type { FeaturedSeries } from '@/types'
 
 type ProjectsStackProps = {
@@ -91,15 +92,17 @@ function SeriesBand({
 }
 
 export default function ProjectsStack({ onOpenSeries }: ProjectsStackProps) {
+  const { series } = usePortfolioContent()
+
   return (
     <section id={SECTION_IDS.projects} aria-label="Photography series" className="w-full">
-      {FEATURED_SERIES.map((series, idx) => (
+      {series.map((item, idx) => (
         <SeriesBand
-          key={series.id}
-          series={series}
-          isAmbientAnchor={idx === 0 || idx === FEATURED_SERIES.length - 1}
-          isLast={idx === FEATURED_SERIES.length - 1}
-          onOpen={() => onOpenSeries(series)}
+          key={item.id}
+          series={item}
+          isAmbientAnchor={idx === 0 || idx === series.length - 1}
+          isLast={idx === series.length - 1}
+          onOpen={() => onOpenSeries(item)}
         />
       ))}
     </section>

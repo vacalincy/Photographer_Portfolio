@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { CONTACT, EASE_OUT, IMAGES, SECTION_IDS, SITE } from '@/constants'
+import { EASE_OUT, IMAGES, SECTION_IDS } from '@/constants'
+import { usePortfolioContent } from '@/hooks/usePortfolioContent'
 import { scrollToSection } from '@/utils'
 
 const FOOTER_LEFT = [
@@ -20,6 +21,7 @@ type FooterProps = {
 
 export default function Footer({ onNavigateSection }: FooterProps) {
   const reduced = Boolean(useReducedMotion())
+  const { site } = usePortfolioContent()
   const year = new Date().getFullYear()
 
   const scrollToTop = () => {
@@ -103,12 +105,12 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label={`${SITE.name} — Back to top`}
+            aria-label={`${site.name} — Back to top`}
             className="pressable inline-flex min-h-[44px] items-center justify-self-center hover:opacity-75"
           >
             <img
               src={IMAGES.logo.main}
-              alt={`${SITE.name} monogram`}
+              alt={`${site.name} monogram`}
               width={342}
               height={225}
               className="h-7 w-auto"
@@ -140,22 +142,22 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           <button
             type="button"
             onClick={scrollToTop}
-            aria-label={`${SITE.name} — Back to top`}
+            aria-label={`${site.name} — Back to top`}
             className="pressable mr-2 inline-flex min-h-[44px] items-center hover:opacity-75 md:hidden"
           >
             <img
               src={IMAGES.logo.main}
-              alt={`${SITE.name} monogram`}
+              alt={`${site.name} monogram`}
               width={342}
               height={225}
               className="h-6 w-auto"
             />
           </button>
           <a
-            href={CONTACT.instagram.url}
+            href={site.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Instagram ${CONTACT.instagram.handle}`}
+            aria-label={`Instagram ${site.instagramHandle}`}
             className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-paper transition-colors duration-200 hover:bg-paper hover:text-ink"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 stroke-current">
@@ -166,8 +168,8 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </a>
 
           <a
-            href={`mailto:${CONTACT.email}`}
-            aria-label={`Email ${CONTACT.email}`}
+            href={`mailto:${site.email}`}
+            aria-label={`Email ${site.email}`}
             className="pressable inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-paper transition-colors duration-200 hover:bg-paper hover:text-ink"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4 stroke-current">
@@ -191,7 +193,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
 
         {/* Копирайт внизу по центру */}
         <p className="mt-8 text-center font-sans text-xs font-light text-paper/45">
-          © {year} {SITE.name} — {SITE.location}. {SITE.availability}.
+          © {year} {site.name} — {site.location}. {site.availability}.
         </p>
       </motion.div>
     </footer>

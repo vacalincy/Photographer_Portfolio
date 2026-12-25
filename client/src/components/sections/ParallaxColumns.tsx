@@ -5,7 +5,8 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { IMAGES, PHOTOS, SECTION_IDS } from "@/constants";
+import { SECTION_IDS } from "@/constants";
+import { usePortfolioContent } from "@/hooks/usePortfolioContent";
 import type { GalleryPhoto } from "@/types";
 
 type ParallaxColumnsProps = {
@@ -16,14 +17,9 @@ type ParallaxColumnsProps = {
   ) => void;
 };
 
-const COLUMN_PHOTO_IDS = [
-  ["creative-01", "portrait-02", "landscape-01"],
-  ["creative-02", "portrait-01", "landscape-02"],
-  ["creative-03", "portrait-03", "landscape-04"],
-] as const;
-
 export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
   const reduced = Boolean(useReducedMotion());
+  const { photos, additionalPhotoIds, site } = usePortfolioContent();
   const containerRef = useRef<HTMLElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -58,19 +54,27 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
   );
   const columnMotion = [y1, y2, y3] as const;
 
-  const columns = COLUMN_PHOTO_IDS.map((ids) =>
-    ids
-      .map((id) => PHOTOS.find((p) => p.id === id))
-      .filter((p): p is GalleryPhoto => p !== undefined),
-  );
+  const selectedPhotos = additionalPhotoIds
+    .map((id) => photos.find((p) => p.id === id))
+    .filter((p): p is GalleryPhoto => p !== undefined);
+
+  const pool = selectedPhotos.length > 0 ? selectedPhotos : photos;
+  const columns: GalleryPhoto[][] = [[], [], []];
+  pool.forEach((photo, idx) => {
+    columns[idx % 3].push(photo);
+  });
 
   const handleOpen = (photo: GalleryPhoto) => {
     const idx = Math.max(
       0,
-      PHOTOS.findIndex((p) => p.id === photo.id),
+      photos.findIndex((p) => p.id === photo.id),
     );
-    onOpenPhoto(PHOTOS, idx, "Additional Work");
+    onOpenPhoto(photos, idx, site.additionalHeading);
   };
+
+  const ambientTop = columns[0][0] ?? pool[0];
+  const ambientMid = columns[1][1] ?? pool[1] ?? pool[0];
+  const ambientLow = columns[2][2] ?? pool[2] ?? pool[0];
 
   const enableParallax = !reduced;
 
@@ -82,40 +86,46 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
       className="relative overflow-hidden py-20 text-paper md:py-44"
     >
       {/* Стационарные вертикальные зоны ambient-фона по рядам галереи (без джиттера параллакса) */}
-      <div
-        aria-hidden="true"
-        data-ambient-zone="true"
-        data-ambient-src={IMAGES.gallery.creative02.src}
-        data-ambient-position="50% 26%"
-        className="pointer-events-none absolute inset-x-0 top-[22%] h-px"
-      />
-      <div
-        aria-hidden="true"
-        data-ambient-zone="true"
-        data-ambient-src={IMAGES.gallery.portrait02.src}
-        data-ambient-mono="true"
-        data-ambient-position="50% 28%"
-        className="pointer-events-none absolute inset-x-0 top-[53%] h-px"
-      />
-      <div
-        aria-hidden="true"
-        data-ambient-zone="true"
-        data-ambient-src={IMAGES.gallery.landscape02.src}
-        data-ambient-position="50% 50%"
-        className="pointer-events-none absolute inset-x-0 top-[84%] h-px"
-      />
+      {ambientTop && (
+        <div
+          aria-hidden="true"
+          data-ambient-zone="true"
+          data-ambient-src={ambientTop.thumb || ambientTop.src}
+          data-ambient-mono={ambientTop.mono ? "true" : undefined}
+          data-ambient-position={ambientTop.position ?? "50% 26%"}
+          className="pointer-events-none absolute inset-x-0 top-[22%] h-px"
+        />
+      )}
+      {ambientMid && (
+        <div
+          aria-hidden="true"
+          data-ambient-zone="true"
+          data-ambient-src={ambientMid.thumb || ambientMid.src}
+          data-ambient-mono={ambientMid.mono ? "true" : undefined}
+          data-ambient-position={ambientMid.position ?? "50% 28%"}
+          className="pointer-events-none absolute inset-x-0 top-[53%] h-px"
+        />
+      )}
+      {ambientLow && (
+        <div
+          aria-hidden="true"
+          data-ambient-zone="true"
+          data-ambient-src={ambientLow.thumb || ambientLow.src}
+          data-ambient-mono={ambientLow.mono ? "true" : undefined}
+          data-ambient-position={ambientLow.position ?? "50% 50%"}
+          className="pointer-events-none absolute inset-x-0 top-[84%] h-px"
+        />
+      )}
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <div className="mb-14 text-center md:mb-24">
           <h2
             id="perspectives-heading"
             className="font-serif text-[clamp(2rem,4.4vw,3.6rem)] font-normal uppercase tracking-[0.04em] text-paper"
           >
-            Additional Work
+            {site.additionalHeading}
           </h2>
           <p className="mx-auto mt-3 max-w-md font-sans text-sm font-light leading-relaxed text-paper/60">
-            Sports, movement, and candid frames beyond the{" "}
-            <br className="hidden sm:inline" />
-            main portrait series.
+            {site.additionalSubtitle}
           </p>
         </div>
 

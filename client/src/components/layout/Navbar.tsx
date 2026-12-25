@@ -6,13 +6,11 @@ import {
   type PanInfo,
 } from 'framer-motion'
 import {
-  CONTACT,
   EASE_OUT,
-  FEATURED_SERIES,
   IMAGES,
   SECTION_IDS,
-  SITE,
 } from '@/constants'
+import { usePortfolioContent } from '@/hooks/usePortfolioContent'
 import type { SeriesId } from '@/types'
 import { scrollToSection } from '@/utils'
 
@@ -179,6 +177,7 @@ export default function Navbar({
   onOpenSeries,
 }: NavbarProps) {
   const reduced = Boolean(useReducedMotion())
+  const { site, series } = usePortfolioContent()
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState<string>(SECTION_IDS.home)
   const [copiedEmail, setCopiedEmail] = useState(false)
@@ -262,12 +261,12 @@ export default function Navbar({
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(CONTACT.email)
+      await navigator.clipboard.writeText(site.email)
       setCopiedEmail(true)
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
       copyTimerRef.current = window.setTimeout(() => setCopiedEmail(false), 2200)
     } catch {
-      window.location.href = `mailto:${CONTACT.email}`
+      window.location.href = `mailto:${site.email}`
     }
   }
 
@@ -305,12 +304,12 @@ export default function Navbar({
               e.preventDefault()
               navigateToSection(SECTION_IDS.home)
             }}
-            aria-label={`${SITE.name} — Home`}
+            aria-label={`${site.name} — Home`}
             className="pointer-events-auto pressable inline-flex min-h-[44px] items-center justify-self-center hover:opacity-75"
           >
             <img
               src={IMAGES.logo.main}
-              alt={`${SITE.name} logo`}
+              alt={`${site.name} logo`}
               width={342}
               height={225}
               className="h-6 w-auto md:h-7"
@@ -414,10 +413,10 @@ export default function Navbar({
 
                   <span className="min-w-0">
                     <span className="block truncate font-serif text-[1.35rem] font-normal leading-[1.05] text-paper">
-                      {SITE.name}
+                      {site.name}
                     </span>
                     <span className="mt-1 block truncate font-sans text-xs font-light leading-none text-paper/50">
-                      {SITE.location}
+                      {site.location}
                     </span>
                   </span>
                 </a>
@@ -504,13 +503,13 @@ export default function Navbar({
                     </p>
 
                     <ul className="space-y-1">
-                      {FEATURED_SERIES.map((series) => {
-                        const isActiveSeries = activeSeriesId === series.id
+                      {series.map((item) => {
+                        const isActiveSeries = activeSeriesId === item.id
                         return (
-                          <li key={series.id}>
+                          <li key={item.id}>
                             <button
                               type="button"
-                              onClick={() => navigateToSeries(series.id)}
+                              onClick={() => navigateToSeries(item.id)}
                               className={`pressable group flex min-h-[40px] w-full items-center justify-between rounded-xl px-3 py-2 text-left font-sans text-[13px] transition-colors duration-200 ${
                                 isActiveSeries
                                   ? 'bg-white/[0.1] font-medium text-paper'
@@ -519,9 +518,9 @@ export default function Navbar({
                             >
                               <span className="flex items-center gap-2.5">
                                 <span className="font-sans text-[11px] font-medium tabular-nums text-paper/35 group-hover:text-paper/65">
-                                  {series.index}
+                                  {item.index}
                                 </span>
-                                <span>{SERIES_LABELS[series.id]}</span>
+                                <span>{SERIES_LABELS[item.id] ?? item.title}</span>
                               </span>
 
                               <span
@@ -551,18 +550,18 @@ export default function Navbar({
                   <button
                     type="button"
                     onClick={() => void copyEmail()}
-                    aria-label={`Copy email ${CONTACT.email}`}
+                    aria-label={`Copy email ${site.email}`}
                     className="pressable flex min-h-[42px] min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-white/[0.055] px-3 py-2 text-left font-sans text-xs font-light text-paper/85 hover:bg-white/[0.1] hover:text-paper"
                   >
-                    <span className="truncate">{CONTACT.email}</span>
+                    <span className="truncate">{site.email}</span>
                     <span className="shrink-0 rounded-full bg-white/[0.1] px-2 py-0.5 font-sans text-[9px] font-medium uppercase tracking-[0.14em] text-paper/85">
                       {copiedEmail ? 'Copied' : 'Copy'}
                     </span>
                   </button>
 
                   <a
-                    href={`mailto:${CONTACT.email}`}
-                    aria-label={`Send email to ${CONTACT.email}`}
+                    href={`mailto:${site.email}`}
+                    aria-label={`Send email to ${site.email}`}
                     className="pressable inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-white/[0.055] text-paper/75 hover:bg-white/[0.12] hover:text-paper"
                   >
                     <svg
@@ -592,7 +591,7 @@ export default function Navbar({
                 </div>
 
                 <a
-                  href={CONTACT.instagram.url}
+                  href={site.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="pressable flex min-h-[42px] items-center justify-between rounded-xl bg-white/[0.055] px-3 py-2 font-sans text-xs font-light text-paper/85 hover:bg-white/[0.1] hover:text-paper"
@@ -621,7 +620,7 @@ export default function Navbar({
                         stroke="none"
                       />
                     </svg>
-                    <span>Instagram {CONTACT.instagram.handle}</span>
+                    <span>Instagram {site.instagramHandle}</span>
                   </span>
                   <span aria-hidden="true" className="text-paper/55">
                     ↗

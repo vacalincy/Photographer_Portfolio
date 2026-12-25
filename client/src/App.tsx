@@ -11,7 +11,8 @@ import CategoryGalleryPage from '@/components/sections/CategoryGalleryPage'
 import SeriesLightbox from '@/components/sections/SeriesLightbox'
 import LongExposureCursor from '@/components/ui/LongExposureCursor'
 import AmbientBackdrop from '@/components/ui/AmbientBackdrop'
-import { FEATURED_SERIES, PHOTOS, SECTION_IDS } from '@/constants'
+import { SECTION_IDS } from '@/constants'
+import { PortfolioContentProvider, usePortfolioContent } from '@/hooks/usePortfolioContent'
 import type { GalleryPhoto, SeriesId } from '@/types'
 import { scrollToSection } from '@/utils'
 
@@ -22,11 +23,12 @@ type LightboxState = {
   title: string
 }
 
-export default function App() {
+function PortfolioShell() {
+  const { series, photos } = usePortfolioContent()
   const [activeSeriesId, setActiveSeriesId] = useState<SeriesId | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState>({
     open: false,
-    photos: PHOTOS,
+    photos,
     index: 0,
     title: 'Portfolio',
   })
@@ -34,9 +36,9 @@ export default function App() {
   // Синхронизация с кнопкой «Назад» в браузере
   useEffect(() => {
     const syncFromHash = () => {
-      const match = window.location.hash.match(/^#\/series\/([a-z-]+)$/)
+      const match = window.location.hash.match(/^#\/series\/([a-z0-9-]+)$/)
       if (match) {
-        const found = FEATURED_SERIES.find((s) => s.id === match[1])
+        const found = series.find((s) => s.id === match[1])
         setActiveSeriesId(found ? found.id : null)
       } else {
         setActiveSeriesId(null)
@@ -45,7 +47,7 @@ export default function App() {
     syncFromHash()
     window.addEventListener('popstate', syncFromHash)
     return () => window.removeEventListener('popstate', syncFromHash)
-  }, [])
+  }, [series])
 
   const openSeriesPage = (seriesId: SeriesId) => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -65,17 +67,17 @@ export default function App() {
     }
   }
 
-  const openLightbox = (photos: GalleryPhoto[], index: number, title: string) => {
-    setLightbox({ open: true, photos, index, title })
+  const openLightbox = (nextPhotos: GalleryPhoto[], index: number, title: string) => {
+    setLightbox({ open: true, photos: nextPhotos, index, title })
   }
 
   const activeSeries = activeSeriesId
-    ? FEATURED_SERIES.find((s) => s.id === activeSeriesId) ?? null
+    ? series.find((s) => s.id === activeSeriesId) ?? null
     : null
 
   const activeSeriesPhotos = activeSeries
     ? activeSeries.photoIds
-        .map((id) => PHOTOS.find((p) => p.id === id))
+        .map((id) => photos.find((p) => p.id === id))
         .filter((p): p is GalleryPhoto => p !== undefined)
     : []
 
@@ -108,7 +110,7 @@ export default function App() {
           <>
             <Hero />
             <About />
-            <ProjectsStack onOpenSeries={(series) => openSeriesPage(series.id)} />
+            <ProjectsStack onOpenSeries={(s) => openSeriesPage(s.id)} />
             <Process />
             <ParallaxColumns onOpenPhoto={openLightbox} />
             <Contact />
@@ -130,5 +132,13 @@ export default function App() {
 
       <LongExposureCursor />
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <PortfolioContentProvider>
+      <PortfolioShell />
+    </PortfolioContentProvider>
   )
 }

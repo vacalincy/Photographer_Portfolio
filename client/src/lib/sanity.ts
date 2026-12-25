@@ -1,0 +1,51 @@
+import { createClient } from '@sanity/client'
+import imageUrlBuilder from '@sanity/image-url'
+
+export const SANITY_PROJECT_ID = 'asnf4drn'
+export const SANITY_DATASET = 'production'
+
+export const sanityClient = createClient({
+  projectId: SANITY_PROJECT_ID,
+  dataset: SANITY_DATASET,
+  apiVersion: '2025-01-01',
+  useCdn: true,
+})
+
+const builder = imageUrlBuilder(sanityClient)
+type SanityImageInput = Parameters<typeof builder.image>[0]
+
+export type SanityImageWithHotspot = {
+  asset?: { _ref?: string }
+  hotspot?: { x?: number; y?: number }
+}
+
+/**
+ * Генерирует оптимизированный URL изображения (автоматический WebP/AVIF + нужная ширина).
+ */
+export function buildSanityImageUrl(
+  source: SanityImageInput,
+  width: number,
+  quality = 84,
+): string {
+  return builder
+    .image(source)
+    .width(width)
+    .quality(quality)
+    .auto('format')
+    .url()
+}
+
+/**
+ * Превращает hotspot (0..1) из админки Sanity в CSS objectPosition ("X% Y%").
+ */
+export function hotspotToObjectPosition(
+  hotspot?: { x?: number; y?: number } | null,
+  fallback = '50% 50%',
+): string {
+  if (!hotspot || typeof hotspot.x !== 'number' || typeof hotspot.y !== 'number') {
+    return fallback
+  }
+  const x = Math.round(Math.min(1, Math.max(0, hotspot.x)) * 100)
+  const y = Math.round(Math.min(1, Math.max(0, hotspot.y)) * 100)
+  return `${x}% ${y}%`
+}

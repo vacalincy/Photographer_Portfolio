@@ -6,7 +6,7 @@ export type ContactMethod =
   | 'Signal'
   | 'Instagram'
 
-export type SeriesId = 'creative-portraits' | 'portraits' | 'landscapes-cities'
+export type SeriesId = string
 
 export interface GalleryPhoto {
   id: string

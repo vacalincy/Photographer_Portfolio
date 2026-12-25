@@ -6,10 +6,12 @@ import {
   useTransform,
 } from "framer-motion";
 import SplitText from "@/components/ui/SplitText";
-import { EASE_OUT, IMAGES, SECTION_IDS, SITE } from "@/constants";
+import { EASE_OUT, SECTION_IDS } from "@/constants";
+import { usePortfolioContent } from "@/hooks/usePortfolioContent";
 
 export default function Hero() {
   const reduced = Boolean(useReducedMotion());
+  const { site } = usePortfolioContent();
   const containerRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -27,7 +29,7 @@ export default function Hero() {
     <section
       ref={containerRef}
       id={SECTION_IDS.home}
-      aria-label={SITE.name}
+      aria-label={site.name}
       className="relative h-svh min-h-[560px] w-full overflow-hidden bg-canvas"
     >
       {/* Высокий слой портрета с запасом сверху/снизу для глубокого параллакса без зазоров */}
@@ -36,13 +38,14 @@ export default function Hero() {
         className="absolute inset-x-0 -bottom-[6%] -top-[28%] will-change-transform"
       >
         <motion.img
-          src={IMAGES.hero.main}
-          alt={`Portrait photograph by ${SITE.name}`}
+          src={site.heroImage}
+          alt={`Portrait photograph by ${site.name}`}
           decoding="async"
+          style={{ objectPosition: site.heroPosition }}
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.045 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduced ? 0.2 : 0.95, ease: EASE_OUT }}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover"
         />
       </motion.div>
 
@@ -70,7 +73,7 @@ export default function Hero() {
       >
         <SplitText
           as="h1"
-          text={SITE.name}
+          text={site.name}
           trigger="mount"
           delay={0.16}
           stagger={0.032}
@@ -88,7 +91,7 @@ export default function Hero() {
           }}
           className="mt-3.5 font-sans text-xs font-light text-paper/75 md:text-sm"
         >
-          {SITE.role}
+          {site.role}
         </motion.p>
       </motion.div>
     </section>

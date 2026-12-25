@@ -10,10 +10,10 @@ import {
 import SplitText from "@/components/ui/SplitText";
 import {
   EASE_OUT,
-  PROCESS_MODES,
   SECTION_IDS,
   type ProcessModeId,
 } from "@/constants";
+import { usePortfolioContent } from "@/hooks/usePortfolioContent";
 import { scrollToSection } from "@/utils";
 
 const GRID_COLUMNS_BY_ACTIVE = [
@@ -24,6 +24,7 @@ const GRID_COLUMNS_BY_ACTIVE = [
 
 export default function Process() {
   const reduced = Boolean(useReducedMotion());
+  const { process } = usePortfolioContent();
   const [modeId, setModeId] = useState<ProcessModeId>("сurated");
   const [direction, setDirection] = useState<1 | -1>(1);
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -87,7 +88,7 @@ export default function Process() {
   const spotlightBg = useMotionTemplate`radial-gradient(540px circle at ${lightX}px ${lightY}px, rgba(244, 244, 242, 0.07), transparent 72%)`;
 
   const currentMode =
-    PROCESS_MODES.find((m) => m.id === modeId) ?? PROCESS_MODES[0];
+    process.modes.find((m) => m.id === modeId) ?? process.modes[0];
 
   const selectMode = (nextId: ProcessModeId) => {
     if (nextId === modeId) return;
@@ -147,7 +148,7 @@ export default function Process() {
             <SplitText
               as="h2"
               id="process-heading"
-              text="How We’ll Work Together"
+              text={process.heading}
               stagger={0.022}
               className="font-serif text-[clamp(2.5rem,4.8vw,4.35rem)] font-normal leading-[1.03] tracking-[-0.015em] text-paper"
             />
@@ -156,9 +157,7 @@ export default function Process() {
               {...reveal(0.14)}
               className="mt-4 max-w-[50ch] text-pretty font-sans text-base font-light leading-[1.7] text-paper/65 md:text-lg"
             >
-              There are two ways to shoot, depending on your pace. You can
-              either plan every detail in advance, or you can just go with the
-              flow and do it spontaneously.
+              {process.subtitle}
             </motion.p>
           </div>
 
@@ -172,7 +171,7 @@ export default function Process() {
               aria-label="Shooting format"
               className="inline-flex rounded-full bg-white/[0.05] p-1.5"
             >
-              {PROCESS_MODES.map((mode) => {
+              {process.modes.map((mode) => {
                 const selected = mode.id === modeId;
                 return (
                   <button
@@ -381,7 +380,7 @@ export default function Process() {
             <svg viewBox="0 0 24 24" aria-hidden="true" className="arr-2">
               <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
             </svg>
-            <span className="text">Book a Shoot</span>
+            <span className="text">{process.ctaLabel}</span>
             <span aria-hidden="true" className="circle" />
             <svg viewBox="0 0 24 24" aria-hidden="true" className="arr-1">
               <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
