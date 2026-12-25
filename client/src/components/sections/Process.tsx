@@ -307,7 +307,7 @@ export default function Process() {
                             className={`[grid-area:1/1] whitespace-nowrap rounded-full px-3.5 py-1.5 font-sans text-[11px] font-medium uppercase tracking-[0.14em] transition-[background-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               isExpanded
                                 ? "bg-white/[0.08] text-paper/90"
-                                : "bg-transparent text-paper/40 group-hover:text-paper/65"
+                                : "bg-transparent text-paper/65 group-hover:text-paper/85"
                             }`}
                           >
                             {step.tag}
