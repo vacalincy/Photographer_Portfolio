@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { enableVisualEditing } from '@sanity/visual-editing'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
@@ -37,9 +36,18 @@ function PortfolioShell() {
 
   useEffect(() => {
     if (!isVisualEditingEnabled) return
-    return enableVisualEditing({
-      refresh: () => (refreshContent ? refreshContent() : false),
+    let cleanup: (() => void) | undefined
+    let cancelled = false
+    import('@sanity/visual-editing').then(({ enableVisualEditing }) => {
+      if (cancelled) return
+      cleanup = enableVisualEditing({
+        refresh: () => (refreshContent ? refreshContent() : false),
+      })
     })
+    return () => {
+      cancelled = true
+      cleanup?.()
+    }
   }, [refreshContent])
 
   // Синхронизация с кнопкой «Назад» в браузере
