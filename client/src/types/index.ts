@@ -19,6 +19,7 @@ export type PhotoLayoutSize =
 export interface GalleryPhoto {
   id: string
   src: string
+  srcSet?: string
   thumb: string
   alt: string
   title: string
@@ -36,6 +37,7 @@ export interface FeaturedSeries {
   tag: string
   subtitle: string
   cover: string
+  coverSrcSet?: string
   position?: string
   mono?: boolean
   photoIds: string[]

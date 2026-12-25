@@ -18,7 +18,9 @@ import {
 } from '@/constants'
 import {
   buildSanityImageUrl,
+  buildSanitySrcSet,
   hotspotToObjectPosition,
+  isVisualEditingEnabled,
   sanityClient,
   type SanityImageWithHotspot,
 } from '@/lib/sanity'
@@ -34,6 +36,7 @@ export type PortfolioContent = {
     instagramHandle: string
     instagramUrl: string
     heroImage: string
+    heroSrcSet?: string
     heroPosition: string
     additionalHeading: string
     additionalSubtitle: string
@@ -45,6 +48,7 @@ export type PortfolioContent = {
     paragraphs: readonly string[]
     ctaLabel: string
     portraitImage: string
+    portraitSrcSet?: string
     portraitPosition: string
     highlights: ReadonlyArray<{ title: string; description: string }>
   }
@@ -129,7 +133,7 @@ const DEFAULT_CONTENT: PortfolioContent = {
     email: CONTACT.email,
     instagramHandle: CONTACT.instagram.handle,
     instagramUrl: CONTACT.instagram.url,
-    heroImage: IMAGES.hero.main,
+    heroImage: '',
     heroPosition: '50% 50%',
     additionalHeading: 'Additional Work',
     additionalSubtitle:
@@ -141,7 +145,7 @@ const DEFAULT_CONTENT: PortfolioContent = {
     heading: SITE.name,
     paragraphs: DEFAULT_ABOUT_PARAGRAPHS,
     ctaLabel: 'Get in Touch',
-    portraitImage: IMAGES.sections.milanPortrait,
+    portraitImage: '',
     portraitPosition: '50% 50%',
     highlights: DEFAULT_ABOUT_HIGHLIGHTS,
   },
@@ -152,11 +156,27 @@ const DEFAULT_CONTENT: PortfolioContent = {
     ctaLabel: 'Book a Shoot',
     modes: PROCESS_MODES,
   },
-  series: FEATURED_SERIES,
-  photos: PHOTOS,
+  series: FEATURED_SERIES.map((s) => ({ ...s, cover: '' })),
+  photos: [],
   additionalPhotoIds: DEFAULT_ADDITIONAL_IDS,
   editorialCopyBySeries: DEFAULT_EDITORIAL_COPY,
 }
+
+const FALLBACK_DRIVE_CONTENT: PortfolioContent = {
+  ...DEFAULT_CONTENT,
+  site: {
+    ...DEFAULT_CONTENT.site,
+    heroImage: IMAGES.hero.main,
+  },
+  about: {
+    ...DEFAULT_CONTENT.about,
+    portraitImage: IMAGES.sections.milanPortrait,
+  },
+  series: FEATURED_SERIES,
+  photos: PHOTOS,
+}
+
+const SANITY_CACHE_KEY = 'milan_sanity_cache_v1'
 
 const SANITY_QUERY = `{
   "siteSettings": *[_type == "siteSettings"][0],
@@ -249,163 +269,186 @@ type SanityPayload = {
 
 const PortfolioContentContext = createContext<PortfolioContent>(DEFAULT_CONTENT)
 
+function mapSanityPayload(prev: PortfolioContent, data: SanityPayload): PortfolioContent {
+  const s = data.siteSettings
+  const a = data.aboutSection
+  const p = data.processSection
+
+  const mappedPhotos: GalleryPhoto[] = (data.photos ?? [])
+    .filter((item) => item.image?.asset?._ref)
+    .map((item) => ({
+      id: item._id,
+      src: buildSanityImageUrl(item.image!, 1400, 82),
+      srcSet: buildSanitySrcSet(item.image!, [360, 640, 1080, 1600], 80),
+      thumb: buildSanityImageUrl(item.image!, 420, 76),
+      alt: item.alt || item.title || 'Photography frame',
+      title: item.title || 'Untitled',
+      seriesTag: item.seriesTag || '#Portfolio',
+      category: item.seriesSlug || 'portraits',
+      position: hotspotToObjectPosition(item.image?.hotspot),
+      mono: Boolean(item.mono),
+      layoutSize: item.layoutSize ?? 'auto',
+    }))
+
+  const mappedSeries: FeaturedSeries[] = (data.series ?? [])
+    .filter((item) => item.id && item.cover?.asset?._ref)
+    .map((item, idx) => {
+      const sid = item.id!
+      const matchingIds = mappedPhotos
+        .filter((ph) => ph.category === sid)
+        .map((ph) => ph.id)
+      return {
+        id: sid,
+        index: item.index || String(idx + 1).padStart(2, '0'),
+        title: item.title || sid.toUpperCase(),
+        tag: item.tag || `#${sid}`,
+        subtitle: item.subtitle || '',
+        cover: buildSanityImageUrl(item.cover!, 1400, 80),
+        coverSrcSet: buildSanitySrcSet(item.cover!, [640, 1080, 1600], 80),
+        position: hotspotToObjectPosition(item.cover?.hotspot),
+        mono: Boolean(item.mono),
+        photoIds: matchingIds,
+      }
+    })
+
+  const nextEditorialCopy: Record<string, readonly string[]> = {
+    ...prev.editorialCopyBySeries,
+  }
+  for (const item of data.series ?? []) {
+    if (item.id && item.editorialCopy && item.editorialCopy.length > 0) {
+      nextEditorialCopy[item.id] = item.editorialCopy
+    }
+  }
+
+  const additionalIds = (data.photos ?? [])
+    .filter((item) => item.showInAdditional && item.image?.asset?._ref)
+    .map((item) => item._id)
+
+  const nextCurated =
+    p?.curated?.steps && p.curated.steps.length === 3
+      ? {
+          id: 'сurated' as const,
+          label: p.curated.label || prev.process.modes[0].label,
+          caption: p.curated.caption || prev.process.modes[0].caption,
+          steps: p.curated.steps as unknown as readonly [
+            ProcessFlowStep,
+            ProcessFlowStep,
+            ProcessFlowStep,
+          ],
+        }
+      : prev.process.modes[0]
+
+  const nextSpontaneous =
+    p?.spontaneous?.steps && p.spontaneous.steps.length === 3
+      ? {
+          id: 'spontaneous' as const,
+          label: p.spontaneous.label || prev.process.modes[1].label,
+          caption: p.spontaneous.caption || prev.process.modes[1].caption,
+          steps: p.spontaneous.steps as unknown as readonly [
+            ProcessFlowStep,
+            ProcessFlowStep,
+            ProcessFlowStep,
+          ],
+        }
+      : prev.process.modes[1]
+
+  return {
+    site: {
+      name: s?.name || prev.site.name,
+      role: s?.role || prev.site.role,
+      location: s?.location || prev.site.location,
+      availability: s?.availability || prev.site.availability,
+      email: s?.email || prev.site.email,
+      instagramHandle: s?.instagramHandle || prev.site.instagramHandle,
+      instagramUrl: s?.instagramUrl || prev.site.instagramUrl,
+      heroImage: s?.heroImage?.asset?._ref
+        ? buildSanityImageUrl(s.heroImage, 1400, 82)
+        : prev.site.heroImage,
+      heroSrcSet: s?.heroImage?.asset?._ref
+        ? buildSanitySrcSet(s.heroImage, [640, 1080, 1600, 2000], 82)
+        : prev.site.heroSrcSet,
+      heroPosition: s?.heroImage?.hotspot
+        ? hotspotToObjectPosition(s.heroImage.hotspot)
+        : prev.site.heroPosition,
+      additionalHeading: s?.additionalHeading || prev.site.additionalHeading,
+      additionalSubtitle: s?.additionalSubtitle || prev.site.additionalSubtitle,
+      contactHeadingLead: s?.contactHeadingLead || prev.site.contactHeadingLead,
+      contactHeadingAccent:
+        s?.contactHeadingAccent || prev.site.contactHeadingAccent,
+    },
+    about: {
+      heading: a?.heading || prev.about.heading,
+      paragraphs:
+        a?.paragraphs && a.paragraphs.length > 0
+          ? a.paragraphs
+          : prev.about.paragraphs,
+      ctaLabel: a?.ctaLabel || prev.about.ctaLabel,
+      portraitImage: a?.portrait?.asset?._ref
+        ? buildSanityImageUrl(a.portrait, 900, 80)
+        : prev.about.portraitImage,
+      portraitSrcSet: a?.portrait?.asset?._ref
+        ? buildSanitySrcSet(a.portrait, [480, 800, 1200], 80)
+        : prev.about.portraitSrcSet,
+      portraitPosition: a?.portrait?.hotspot
+        ? hotspotToObjectPosition(a.portrait.hotspot)
+        : prev.about.portraitPosition,
+      highlights:
+        a?.highlights && a.highlights.length > 0
+          ? a.highlights.map((h, i) => ({
+              title: h.title || prev.about.highlights[i]?.title || '',
+              description:
+                h.description || prev.about.highlights[i]?.description || '',
+            }))
+          : prev.about.highlights,
+    },
+    process: {
+      heading: p?.heading || prev.process.heading,
+      subtitle: p?.subtitle || prev.process.subtitle,
+      ctaLabel: p?.ctaLabel || prev.process.ctaLabel,
+      modes: [nextCurated, nextSpontaneous],
+    },
+    series: mappedSeries.length > 0 ? mappedSeries : prev.series,
+    photos: mappedPhotos.length > 0 ? mappedPhotos : prev.photos,
+    additionalPhotoIds:
+      additionalIds.length > 0 ? additionalIds : prev.additionalPhotoIds,
+    editorialCopyBySeries: nextEditorialCopy,
+  }
+}
+
+function readCachedContent(): PortfolioContent {
+  if (typeof window === 'undefined' || isVisualEditingEnabled) {
+    return DEFAULT_CONTENT
+  }
+  try {
+    const raw = window.localStorage.getItem(SANITY_CACHE_KEY)
+    if (!raw) return DEFAULT_CONTENT
+    const parsed = JSON.parse(raw) as SanityPayload
+    return mapSanityPayload(DEFAULT_CONTENT, parsed)
+  } catch {
+    return DEFAULT_CONTENT
+  }
+}
+
 export function PortfolioContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<PortfolioContent>(DEFAULT_CONTENT)
+  const [content, setContent] = useState<PortfolioContent>(readCachedContent)
 
   const loadContent = useCallback(async () => {
     try {
       const data = await sanityClient.fetch<SanityPayload>(SANITY_QUERY)
       if (!data) return
-
-        setContent((prev) => {
-          const s = data.siteSettings
-          const a = data.aboutSection
-          const p = data.processSection
-
-          const mappedPhotos: GalleryPhoto[] = (data.photos ?? [])
-            .filter((item) => item.image?.asset?._ref)
-            .map((item) => ({
-              id: item._id,
-              src: buildSanityImageUrl(item.image!, 1800, 84),
-              thumb: buildSanityImageUrl(item.image!, 480, 80),
-              alt: item.alt || item.title || 'Photography frame',
-              title: item.title || 'Untitled',
-              seriesTag: item.seriesTag || '#Portfolio',
-              category: item.seriesSlug || 'portraits',
-              position: hotspotToObjectPosition(item.image?.hotspot),
-              mono: Boolean(item.mono),
-              layoutSize: item.layoutSize ?? 'auto',
-            }))
-
-          const mappedSeries: FeaturedSeries[] = (data.series ?? [])
-            .filter((item) => item.id && item.cover?.asset?._ref)
-            .map((item, idx) => {
-              const sid = item.id!
-              const matchingIds = mappedPhotos
-                .filter((ph) => ph.category === sid)
-                .map((ph) => ph.id)
-              return {
-                id: sid,
-                index: item.index || String(idx + 1).padStart(2, '0'),
-                title: item.title || sid.toUpperCase(),
-                tag: item.tag || `#${sid}`,
-                subtitle: item.subtitle || '',
-                cover: buildSanityImageUrl(item.cover!, 1800, 84),
-                position: hotspotToObjectPosition(item.cover?.hotspot),
-                mono: Boolean(item.mono),
-                photoIds: matchingIds,
-              }
-            })
-
-          const nextEditorialCopy: Record<string, readonly string[]> = {
-            ...prev.editorialCopyBySeries,
-          }
-          for (const item of data.series ?? []) {
-            if (item.id && item.editorialCopy && item.editorialCopy.length > 0) {
-              nextEditorialCopy[item.id] = item.editorialCopy
-            }
-          }
-
-          const additionalIds = (data.photos ?? [])
-            .filter((item) => item.showInAdditional && item.image?.asset?._ref)
-            .map((item) => item._id)
-
-          const nextCurated =
-            p?.curated?.steps && p.curated.steps.length === 3
-              ? {
-                  id: 'сurated' as const,
-                  label: p.curated.label || prev.process.modes[0].label,
-                  caption: p.curated.caption || prev.process.modes[0].caption,
-                  steps: p.curated.steps as unknown as readonly [
-                    ProcessFlowStep,
-                    ProcessFlowStep,
-                    ProcessFlowStep,
-                  ],
-                }
-              : prev.process.modes[0]
-
-          const nextSpontaneous =
-            p?.spontaneous?.steps && p.spontaneous.steps.length === 3
-              ? {
-                  id: 'spontaneous' as const,
-                  label: p.spontaneous.label || prev.process.modes[1].label,
-                  caption:
-                    p.spontaneous.caption || prev.process.modes[1].caption,
-                  steps: p.spontaneous.steps as unknown as readonly [
-                    ProcessFlowStep,
-                    ProcessFlowStep,
-                    ProcessFlowStep,
-                  ],
-                }
-              : prev.process.modes[1]
-
-          return {
-            site: {
-              name: s?.name || prev.site.name,
-              role: s?.role || prev.site.role,
-              location: s?.location || prev.site.location,
-              availability: s?.availability || prev.site.availability,
-              email: s?.email || prev.site.email,
-              instagramHandle: s?.instagramHandle || prev.site.instagramHandle,
-              instagramUrl: s?.instagramUrl || prev.site.instagramUrl,
-              heroImage: s?.heroImage?.asset?._ref
-                ? buildSanityImageUrl(s.heroImage, 2000, 86)
-                : prev.site.heroImage,
-              heroPosition: s?.heroImage?.hotspot
-                ? hotspotToObjectPosition(s.heroImage.hotspot)
-                : prev.site.heroPosition,
-              additionalHeading:
-                s?.additionalHeading || prev.site.additionalHeading,
-              additionalSubtitle:
-                s?.additionalSubtitle || prev.site.additionalSubtitle,
-              contactHeadingLead:
-                s?.contactHeadingLead || prev.site.contactHeadingLead,
-              contactHeadingAccent:
-                s?.contactHeadingAccent || prev.site.contactHeadingAccent,
-            },
-            about: {
-              heading: a?.heading || prev.about.heading,
-              paragraphs:
-                a?.paragraphs && a.paragraphs.length > 0
-                  ? a.paragraphs
-                  : prev.about.paragraphs,
-              ctaLabel: a?.ctaLabel || prev.about.ctaLabel,
-              portraitImage: a?.portrait?.asset?._ref
-                ? buildSanityImageUrl(a.portrait, 1200, 85)
-                : prev.about.portraitImage,
-              portraitPosition: a?.portrait?.hotspot
-                ? hotspotToObjectPosition(a.portrait.hotspot)
-                : prev.about.portraitPosition,
-              highlights:
-                a?.highlights && a.highlights.length > 0
-                  ? a.highlights.map((h, i) => ({
-                      title: h.title || prev.about.highlights[i]?.title || '',
-                      description:
-                        h.description ||
-                        prev.about.highlights[i]?.description ||
-                        '',
-                    }))
-                  : prev.about.highlights,
-            },
-            process: {
-              heading: p?.heading || prev.process.heading,
-              subtitle: p?.subtitle || prev.process.subtitle,
-              ctaLabel: p?.ctaLabel || prev.process.ctaLabel,
-              modes: [nextCurated, nextSpontaneous],
-            },
-            series: mappedSeries.length > 0 ? mappedSeries : prev.series,
-            photos: mappedPhotos.length > 0 ? mappedPhotos : prev.photos,
-            additionalPhotoIds:
-              additionalIds.length > 0
-                ? additionalIds
-                : prev.additionalPhotoIds,
-            editorialCopyBySeries: nextEditorialCopy,
-          }
-        })
-      } catch (err) {
-        // При недоступности сети или пустом проекте остаются локальные данные
-        console.warn('Sanity fetch skipped, using local content:', err)
+      if (typeof window !== 'undefined' && !isVisualEditingEnabled) {
+        try {
+          window.localStorage.setItem(SANITY_CACHE_KEY, JSON.stringify(data))
+        } catch {
+          // ignore quota errors
+        }
       }
+      setContent((prev) => mapSanityPayload(prev, data))
+    } catch (err) {
+      // При недоступности сети или пустом проекте остаются локальные данные
+      console.warn('Sanity fetch skipped, using local content:', err)
+      setContent((prev) => (prev.photos.length > 0 ? prev : FALLBACK_DRIVE_CONTENT))
+    }
   }, [])
 
   useEffect(() => {

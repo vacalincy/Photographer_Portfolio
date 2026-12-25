@@ -44,16 +44,20 @@ function SeriesBand({
         style={reduced ? undefined : { y: parallaxY }}
         className="pointer-events-none absolute inset-x-0 -bottom-[34%] -top-[34%] will-change-transform"
       >
-        <img
-          src={series.cover}
-          alt={series.title}
-          loading="lazy"
-          decoding="async"
-          style={{ objectPosition: series.position ?? '50% 50%' }}
-          className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
-            series.mono ? 'grayscale' : ''
-          }`}
-        />
+        {series.cover && (
+          <img
+            src={series.cover}
+            srcSet={series.coverSrcSet}
+            sizes="100vw"
+            alt={series.title}
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: series.position ?? '50% 50%' }}
+            className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] ${
+              series.mono ? 'grayscale' : ''
+            }`}
+          />
+        )}
       </motion.div>
 
       <div

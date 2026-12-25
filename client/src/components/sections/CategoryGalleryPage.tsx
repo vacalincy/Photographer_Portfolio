@@ -177,6 +177,8 @@ function ParallaxPhotoCard({
       >
         <img
           src={photo.src}
+          srcSet={photo.srcSet}
+          sizes="(max-width: 768px) 92vw, 78vw"
           alt={photo.alt}
           loading="lazy"
           decoding="async"

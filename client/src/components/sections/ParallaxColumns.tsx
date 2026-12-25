@@ -148,7 +148,9 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
                   className="pressable group relative aspect-[3/4] w-full overflow-hidden rounded-none bg-canvas/40 text-left"
                 >
                   <img
-                    src={photo.src}
+                    src={photo.thumb || photo.src}
+                    srcSet={photo.srcSet}
+                    sizes="(max-width: 768px) 33vw, 30vw"
                     alt={photo.alt}
                     loading="lazy"
                     decoding="async"

@@ -35,7 +35,7 @@ export type SanityImageWithHotspot = {
 export function buildSanityImageUrl(
   source: SanityImageInput,
   width: number,
-  quality = 84,
+  quality = 80,
 ): string {
   return builder
     .image(source)
@@ -43,6 +43,19 @@ export function buildSanityImageUrl(
     .quality(quality)
     .auto('format')
     .url()
+}
+
+/**
+ * Генерирует адаптивный srcSet для Sanity CDN (мобилка грузит лёгкие 360-750px кадры, 4K — крупные).
+ */
+export function buildSanitySrcSet(
+  source: SanityImageInput,
+  widths: readonly number[] = [480, 900, 1400, 1800],
+  quality = 80,
+): string {
+  return widths
+    .map((w) => `${buildSanityImageUrl(source, w, quality)} ${w}w`)
+    .join(', ')
 }
 
 /**

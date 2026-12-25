@@ -37,16 +37,22 @@ export default function Hero() {
         style={reduced ? undefined : { y: bgY, scale: bgScale }}
         className="absolute inset-x-0 -bottom-[6%] -top-[28%] will-change-transform"
       >
-        <motion.img
-          src={site.heroImage}
-          alt={`Portrait photograph by ${site.name}`}
-          decoding="async"
-          style={{ objectPosition: site.heroPosition }}
-          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.045 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: reduced ? 0.2 : 0.95, ease: EASE_OUT }}
-          className="h-full w-full object-cover"
-        />
+        {site.heroImage && (
+          <motion.img
+            src={site.heroImage}
+            srcSet={site.heroSrcSet}
+            sizes="100vw"
+            alt={`Portrait photograph by ${site.name}`}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            style={{ objectPosition: site.heroPosition }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.045 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reduced ? 0.2 : 0.95, ease: EASE_OUT }}
+            className="h-full w-full object-cover"
+          />
+        )}
       </motion.div>
 
       {/* Плавная входная вуаль (fade-out занавеса при первом заходе на сайт) */}

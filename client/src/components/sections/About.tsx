@@ -170,14 +170,18 @@ export default function About() {
               data-ambient-mono="true"
               className="group mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] sm:max-w-[400px] md:ml-auto md:mr-0 md:max-w-[460px]"
             >
-              <img
-                src={about.portraitImage}
-                alt={`${site.name} portrait`}
-                loading="lazy"
-                decoding="async"
-                style={{ objectPosition: about.portraitPosition }}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
+              {about.portraitImage && (
+                <img
+                  src={about.portraitImage}
+                  srcSet={about.portraitSrcSet}
+                  sizes="(max-width: 768px) 90vw, 460px"
+                  alt={`${site.name} portrait`}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ objectPosition: about.portraitPosition }}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              )}
             </div>
           </motion.div>
         </div>
