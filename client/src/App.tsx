@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { enableVisualEditing } from '@sanity/visual-editing'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Hero from '@/components/sections/Hero'
@@ -13,6 +14,7 @@ import LongExposureCursor from '@/components/ui/LongExposureCursor'
 import AmbientBackdrop from '@/components/ui/AmbientBackdrop'
 import { SECTION_IDS } from '@/constants'
 import { PortfolioContentProvider, usePortfolioContent } from '@/hooks/usePortfolioContent'
+import { isVisualEditingEnabled } from '@/lib/sanity'
 import type { GalleryPhoto, SeriesId } from '@/types'
 import { scrollToSection } from '@/utils'
 
@@ -24,7 +26,7 @@ type LightboxState = {
 }
 
 function PortfolioShell() {
-  const { series, photos } = usePortfolioContent()
+  const { series, photos, refreshContent } = usePortfolioContent()
   const [activeSeriesId, setActiveSeriesId] = useState<SeriesId | null>(null)
   const [lightbox, setLightbox] = useState<LightboxState>({
     open: false,
@@ -32,6 +34,13 @@ function PortfolioShell() {
     index: 0,
     title: 'Portfolio',
   })
+
+  useEffect(() => {
+    if (!isVisualEditingEnabled) return
+    return enableVisualEditing({
+      refresh: () => (refreshContent ? refreshContent() : false),
+    })
+  }, [refreshContent])
 
   // Синхронизация с кнопкой «Назад» в браузере
   useEffect(() => {

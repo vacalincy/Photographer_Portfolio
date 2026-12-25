@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -62,6 +63,7 @@ export type PortfolioContent = {
   photos: GalleryPhoto[]
   additionalPhotoIds: string[]
   editorialCopyBySeries: Record<string, readonly string[]>
+  refreshContent?: () => Promise<void>
 }
 
 const DEFAULT_ABOUT_PARAGRAPHS = [
@@ -250,13 +252,10 @@ const PortfolioContentContext = createContext<PortfolioContent>(DEFAULT_CONTENT)
 export function PortfolioContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<PortfolioContent>(DEFAULT_CONTENT)
 
-  useEffect(() => {
-    let cancelled = false
-
-    const load = async () => {
-      try {
-        const data = await sanityClient.fetch<SanityPayload>(SANITY_QUERY)
-        if (cancelled || !data) return
+  const loadContent = useCallback(async () => {
+    try {
+      const data = await sanityClient.fetch<SanityPayload>(SANITY_QUERY)
+      if (!data) return
 
         setContent((prev) => {
           const s = data.siteSettings
@@ -407,16 +406,14 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
         // При недоступности сети или пустом проекте остаются локальные данные
         console.warn('Sanity fetch skipped, using local content:', err)
       }
-    }
-
-    void load()
-    return () => {
-      cancelled = true
-    }
   }, [])
 
+  useEffect(() => {
+    void loadContent()
+  }, [loadContent])
+
   return (
-    <PortfolioContentContext.Provider value={content}>
+    <PortfolioContentContext.Provider value={{ ...content, refreshContent: loadContent }}>
       {children}
     </PortfolioContentContext.Provider>
   )

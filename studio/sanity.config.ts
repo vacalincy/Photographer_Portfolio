@@ -1,5 +1,6 @@
 import { defineConfig } from 'sanity'
 import { structureTool, type DefaultDocumentNodeResolver } from 'sanity/structure'
+import { presentationTool } from 'sanity/presentation'
 import { visionTool } from '@sanity/vision'
 import { schemaTypes } from './schemaTypes'
 import { LiveSitePreview } from './components/LiveSitePreview'
@@ -18,6 +19,10 @@ export default defineConfig({
   projectId: 'asnf4drn',
   dataset: 'production',
   plugins: [
+    presentationTool({
+      title: 'Visual Editor',
+      previewUrl: 'https://photographer-portfolio-ashen-alpha.vercel.app',
+    }),
     structureTool({
       defaultDocumentNode,
       structure: (S) =>
@@ -102,6 +107,16 @@ export default defineConfig({
                           ),
                       ]),
                   ),
+              ),
+            S.listItem()
+              .title('Additional Work')
+              .id('additionalWork')
+              .child(
+                S.documentList()
+                  .title('Additional Work Photos')
+                  .schemaType('photo')
+                  .filter('_type == "photo" && showInAdditional == true')
+                  .defaultOrdering([{ field: 'order', direction: 'asc' }]),
               ),
             S.documentTypeListItem('photo').title('All Photos'),
           ]),

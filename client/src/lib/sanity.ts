@@ -4,11 +4,20 @@ import imageUrlBuilder from '@sanity/image-url'
 export const SANITY_PROJECT_ID = 'asnf4drn'
 export const SANITY_DATASET = 'production'
 
+export const isVisualEditingEnabled =
+  typeof window !== 'undefined' &&
+  (window.self !== window.top ||
+    new URLSearchParams(window.location.search).has('sanity-preview'))
+
 export const sanityClient = createClient({
   projectId: SANITY_PROJECT_ID,
   dataset: SANITY_DATASET,
   apiVersion: '2025-01-01',
-  useCdn: true,
+  useCdn: !isVisualEditingEnabled,
+  stega: {
+    enabled: isVisualEditingEnabled,
+    studioUrl: 'https://milan-portfolio.sanity.studio',
+  },
 })
 
 const builder = imageUrlBuilder(sanityClient)
