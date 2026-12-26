@@ -13,8 +13,6 @@
   <img src="https://img.shields.io/badge/-All_Rights_Reserved-black?style=for-the-badge&logoColor=white&color=red" alt="license" />
 </p>
 
-[![Milan Cvijetić Live Preview](client/public/images/milan-live-card.svg)](https://photographer-portfolio-btp.pages.dev/)
-
 </div>
 
 ---
