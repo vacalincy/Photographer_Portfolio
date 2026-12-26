@@ -80,6 +80,19 @@ export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
     }
 
     scanZones()
+
+    const main = document.querySelector('main')
+    if (!main) return
+    const observer = new MutationObserver(() => {
+      scanZones()
+    })
+    observer.observe(main, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-ambient-src', 'data-ambient-mono', 'data-ambient-position'],
+    })
+    return () => observer.disconnect()
   }, [routeKey, reduced])
 
   // Плавное скролл-смешивание соседних зон на окне в 1vh (без React-ререндеров)

@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { EASE_OUT } from "@/constants";
 
 export type SplitTextSegment = {
@@ -43,6 +44,12 @@ export default function SplitText({
 }: SplitTextProps) {
   const reduced = Boolean(useReducedMotion());
   const MotionTag = MOTION_TAGS[as];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(containerRef, {
+    once: true,
+    amount: viewportAmount,
+  });
+  const shouldShow = trigger === "mount" || isInView;
 
   const resolvedSegments: readonly SplitTextSegment[] =
     segments ?? (text ? [{ text }] : []);
@@ -79,14 +86,10 @@ export default function SplitText({
 
   return (
     <MotionTag
+      ref={containerRef as never}
       id={id}
       initial="hidden"
-      {...(trigger === "mount"
-        ? { animate: "visible" }
-        : {
-            whileInView: "visible",
-            viewport: { once: true, amount: viewportAmount },
-          })}
+      animate={shouldShow ? "visible" : "hidden"}
       className={className}
     >
       <span className="sr-only">{fullText}</span>
@@ -119,7 +122,7 @@ export default function SplitText({
                           opacity: 1,
                           transition: {
                             duration,
-                            delay: delay + order * stagger,
+                            delay: delay + Math.min(order * stagger, 0.45),
                             ease: EASE_OUT,
                           },
                         },
