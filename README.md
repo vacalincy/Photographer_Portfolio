@@ -1,5 +1,7 @@
 <div align="center">
 
+![Milan Cvijetić Banner](client/public/images/banner.svg)
+
 <p align="center">
   <img src="https://img.shields.io/badge/-React_18-black?style=for-the-badge&logoColor=white&logo=react&color=61DAFB" alt="react" />
   <img src="https://img.shields.io/badge/-TypeScript-black?style=for-the-badge&logoColor=white&logo=typescript&color=3178C6" alt="typescript" />
