@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { SECTION_IDS } from '@/constants'
 import { usePortfolioContent } from '@/hooks/usePortfolioContent'
+import { useIsDesktop } from '@/hooks/useIsDesktop'
 import type { FeaturedSeries } from '@/types'
 
 type ProjectsStackProps = {
@@ -20,6 +21,8 @@ function SeriesBand({
   onOpen: () => void
 }) {
   const reduced = Boolean(useReducedMotion())
+  const isDesktop = useIsDesktop()
+  const disableParallax = reduced || !isDesktop
   const bandRef = useRef<HTMLElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -40,8 +43,8 @@ function SeriesBand({
       className="group relative h-[72svh] min-h-[460px] w-full overflow-hidden rounded-none bg-canvas md:h-[92svh]"
     >
       <motion.div
-        style={reduced ? undefined : { y: parallaxY }}
-        className="pointer-events-none absolute inset-x-0 -bottom-[34%] -top-[34%] will-change-transform"
+        style={disableParallax ? undefined : { y: parallaxY }}
+        className="pointer-events-none absolute inset-x-0 -bottom-[34%] -top-[34%] md:will-change-transform"
       >
         {series.cover && (
           <img
@@ -78,7 +81,7 @@ function SeriesBand({
         className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center focus-visible:outline-offset-[-6px] md:px-12"
       >
         <motion.div
-          style={reduced ? undefined : { y: titleY }}
+          style={disableParallax ? undefined : { y: titleY }}
           className="max-w-6xl"
         >
           <h2 className="text-balance font-serif text-[clamp(1.85rem,7.2vw,6rem)] font-semibold uppercase leading-[1.136] tracking-normal text-paper">

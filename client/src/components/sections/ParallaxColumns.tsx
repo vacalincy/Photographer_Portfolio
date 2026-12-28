@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import {
   motion,
   useReducedMotion,
@@ -7,6 +7,7 @@ import {
 } from "framer-motion";
 import { SECTION_IDS } from "@/constants";
 import { usePortfolioContent } from "@/hooks/usePortfolioContent";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import type { GalleryPhoto } from "@/types";
 
 type ParallaxColumnsProps = {
@@ -19,17 +20,9 @@ type ParallaxColumnsProps = {
 
 export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
   const reduced = Boolean(useReducedMotion());
+  const isDesktop = useIsDesktop();
   const { photos, additionalPhotoIds, site, ui } = usePortfolioContent();
   const containerRef = useRef<HTMLElement>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const sync = () => setIsDesktop(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -39,17 +32,17 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
   const y1 = useTransform(
     scrollYProgress,
     [0, 1],
-    isDesktop ? [90, -190] : [36, -72],
+    isDesktop ? [90, -190] : [22, -44],
   );
   const y2 = useTransform(
     scrollYProgress,
     [0, 1],
-    isDesktop ? [-110, 190] : [-44, 78],
+    isDesktop ? [-110, 190] : [-26, 48],
   );
   const y3 = useTransform(
     scrollYProgress,
     [0, 1],
-    isDesktop ? [60, -140] : [28, -58],
+    isDesktop ? [60, -140] : [18, -36],
   );
   const columnMotion = [y1, y2, y3] as const;
 

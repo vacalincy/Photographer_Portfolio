@@ -8,6 +8,7 @@ import {
 import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT } from "@/constants";
 import { usePortfolioContent } from "@/hooks/usePortfolioContent";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import type { FeaturedSeries, GalleryPhoto } from "@/types";
 
 type CategoryGalleryPageProps = {
@@ -139,6 +140,8 @@ function ParallaxPhotoCard({
   reduced,
   onOpen,
 }: ParallaxPhotoCardProps) {
+  const isDesktop = useIsDesktop();
+  const disableParallax = reduced || !isDesktop;
   const cardRef = useRef<HTMLButtonElement>(null);
   const { scrollYProgress } = useScroll({
     target: cardRef,
@@ -162,8 +165,8 @@ function ParallaxPhotoCard({
       className={`group relative block w-full overflow-hidden rounded-none bg-canvas/40 text-left ${className}`}
     >
       <motion.div
-        style={reduced ? undefined : { y: parallaxY }}
-        className="pointer-events-none absolute inset-x-0 -bottom-[20%] -top-[20%] will-change-transform"
+        style={disableParallax ? undefined : { y: parallaxY }}
+        className="pointer-events-none absolute inset-x-0 -bottom-[20%] -top-[20%] md:will-change-transform"
       >
         <img
           src={photo.src}

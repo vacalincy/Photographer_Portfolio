@@ -8,9 +8,12 @@ import {
 import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT, SECTION_IDS } from "@/constants";
 import { usePortfolioContent } from "@/hooks/usePortfolioContent";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 export default function Hero() {
   const reduced = Boolean(useReducedMotion());
+  const isDesktop = useIsDesktop();
+  const disableParallax = reduced || !isDesktop;
   const { site } = usePortfolioContent();
   const containerRef = useRef<HTMLElement>(null);
 
@@ -33,8 +36,8 @@ export default function Hero() {
     >
 
       <motion.div
-        style={reduced ? undefined : { y: bgY, scale: bgScale }}
-        className="absolute inset-x-0 -bottom-[6%] -top-[28%] will-change-transform"
+        style={disableParallax ? undefined : { y: bgY, scale: bgScale }}
+        className="absolute inset-x-0 -bottom-[6%] -top-[28%] md:will-change-transform"
       >
         {site.heroImage && (
           <motion.img
@@ -70,7 +73,7 @@ export default function Hero() {
       />
 
       <motion.div
-        style={reduced ? undefined : { y: textY, opacity: textOpacity }}
+        style={disableParallax ? undefined : { y: textY, opacity: textOpacity }}
         className="absolute bottom-0 left-6 right-6 z-10 pb-[calc(2.25rem+env(safe-area-inset-bottom,0px))] md:left-12 md:right-12 md:pb-14"
       >
         <SplitText

@@ -277,6 +277,7 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
+  contain: strict;
   pointer-events: none;
   background-color: var(--canvas);
 }
@@ -298,6 +299,15 @@
 
 .amb-stack .amb-layer.amb-mono img {
   filter: grayscale(1) brightness(0.78) blur(56px) saturate(0.9);
+}
+
+@media (max-width: 767px) {
+  .amb-stack .amb-layer img {
+    filter: blur(28px) saturate(0.9);
+  }
+  .amb-stack .amb-layer.amb-mono img {
+    filter: grayscale(1) brightness(0.78) blur(28px) saturate(0.9);
+  }
 }
 
 .amb-stack .amb-layer::after {
