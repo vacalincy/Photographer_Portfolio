@@ -104,6 +104,9 @@ export default function About() {
     <section
       id={SECTION_IDS.about}
       aria-labelledby="about-heading"
+      data-ambient-zone="true"
+      data-ambient-src={about.portraitImage}
+      data-ambient-mono="true"
       className="px-5 py-20 text-paper sm:px-6 md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
@@ -149,25 +152,22 @@ export default function About() {
             initial={
               reduced
                 ? { opacity: 0 }
-                : { opacity: 0, y: 24, scale: 0.96, filter: "blur(8px)" }
+                : { opacity: 0, y: 20 }
             }
             whileInView={
               reduced
                 ? { opacity: 1 }
-                : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+                : { opacity: 1, y: 0 }
             }
             viewport={{ once: true, amount: 0.14 }}
             transition={{
-              duration: reduced ? 0.2 : 0.72,
+              duration: reduced ? 0.2 : 0.64,
               delay: reduced ? 0 : 0.08,
               ease: EASE_OUT,
             }}
             className="order-1 md:order-2 md:col-span-5 md:mt-1.5"
           >
             <div
-              data-ambient-zone="true"
-              data-ambient-src={about.portraitImage}
-              data-ambient-mono="true"
               className="group mx-auto aspect-square w-full max-w-[340px] overflow-hidden rounded-[22px] shadow-[0_28px_70px_rgba(0,0,0,0.55)] sm:max-w-[400px] md:ml-auto md:mr-0 md:max-w-[460px]"
             >
               {about.portraitImage && (
@@ -193,12 +193,12 @@ export default function About() {
               initial={
                 reduced
                   ? { opacity: 0 }
-                  : { opacity: 0, y: 22, scale: 0.97, filter: "blur(4px)" }
+                  : { opacity: 0, y: 18 }
               }
               whileInView={
                 reduced
                   ? { opacity: 1 }
-                  : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+                  : { opacity: 1, y: 0 }
               }
               whileHover={reduced ? undefined : { y: -4 }}
               viewport={{ once: true, amount: 0.15 }}
