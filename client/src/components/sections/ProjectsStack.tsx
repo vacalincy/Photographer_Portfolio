@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { SECTION_IDS } from '@/constants'
 import { usePortfolioContent } from '@/hooks/usePortfolioContent'
-import { useIsDesktop } from '@/hooks/useIsDesktop'
 import type { FeaturedSeries } from '@/types'
 
 type ProjectsStackProps = {
@@ -21,8 +20,7 @@ function SeriesBand({
   onOpen: () => void
 }) {
   const reduced = Boolean(useReducedMotion())
-  const isDesktop = useIsDesktop()
-  const disableParallax = reduced || !isDesktop
+  const disableParallax = reduced
   const bandRef = useRef<HTMLElement>(null)
 
   const { scrollYProgress } = useScroll({
@@ -44,7 +42,7 @@ function SeriesBand({
     >
       <motion.div
         style={disableParallax ? undefined : { y: parallaxY }}
-        className="pointer-events-none absolute inset-x-0 -bottom-[34%] -top-[34%] md:will-change-transform"
+        className="pointer-events-none absolute inset-x-0 -bottom-[34%] -top-[34%] will-change-transform"
       >
         {series.cover && (
           <img
