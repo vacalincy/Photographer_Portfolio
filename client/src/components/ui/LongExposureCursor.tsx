@@ -12,9 +12,6 @@ function buildDotRing(count: number, radius: number, center = 32) {
   })
 }
 
-/**
- * Концентрический курсор из двух вращающихся колец из редких точек с мягкой пульсацией (в стиле kate.fm).
- */
 export default function LongExposureCursor() {
   const reduced = Boolean(useReducedMotion())
   const [enabled, setEnabled] = useState(false)
@@ -101,7 +98,7 @@ export default function LongExposureCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
     >
-      {/* Лёгкий светлый frosted-диск строго внутри внутреннего кольца (26px = 22/32 * 38px) */}
+
       <motion.div
         style={{
           x: innerX,
@@ -121,7 +118,6 @@ export default function LongExposureCursor() {
         <div className="kate-cursor-pulse h-full w-full rounded-full bg-paper/[0.07] shadow-[inset_0_0_10px_rgba(244,244,242,0.1)] backdrop-blur-[6px]" />
       </motion.div>
 
-      {/* Внешнее вращающееся кольцо из 120 микро-точек */}
       <motion.div
         style={{
           x: outerX,
@@ -151,7 +147,6 @@ export default function LongExposureCursor() {
         </div>
       </motion.div>
 
-      {/* Внутреннее встречно-вращающееся кольцо из 90 микро-точек */}
       <motion.div
         style={{
           x: innerX,

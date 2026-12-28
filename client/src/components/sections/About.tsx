@@ -107,7 +107,7 @@ export default function About() {
       className="px-5 py-20 text-paper sm:px-6 md:px-12 md:py-36"
     >
       <div className="mx-auto max-w-[1440px]">
-        {/* Верхний блок: имя, текст и pill-кнопка слева + реальный портрет Милана справа */}
+
         <div className="grid items-start gap-12 md:grid-cols-12 md:gap-16">
           <div className="order-2 md:order-1 md:col-span-7">
             <SplitText
@@ -186,7 +186,6 @@ export default function About() {
           </motion.div>
         </div>
 
-        {/* Нижние 4 блока с волновым проявлением и тактильным откликом при наведении */}
         <div className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 sm:gap-8 md:mt-16 lg:grid-cols-4 lg:gap-10">
           {about.highlights.map((item, idx) => (
             <motion.div

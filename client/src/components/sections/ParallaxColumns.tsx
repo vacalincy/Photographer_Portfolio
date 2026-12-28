@@ -36,7 +36,6 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
     offset: ["start end", "end start"],
   });
 
-  // Выраженный встречный ход 3 колонок (мягче на мобильном, глубже на десктопе)
   const y1 = useTransform(
     scrollYProgress,
     [0, 1],
@@ -85,7 +84,7 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
       aria-labelledby="perspectives-heading"
       className="relative overflow-hidden py-20 text-paper md:py-44"
     >
-      {/* Стационарные вертикальные зоны ambient-фона по рядам галереи (без джиттера параллакса) */}
+
       {ambientTop && (
         <div
           aria-hidden="true"
@@ -129,7 +128,6 @@ export default function ParallaxColumns({ onOpenPhoto }: ParallaxColumnsProps) {
           </p>
         </div>
 
-        {/* 3-колоночный встречный скролл-параллакс на мобильном и десктопе */}
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4 md:gap-6 lg:gap-8">
           {columns.map((col, colIdx) => (
             <motion.div

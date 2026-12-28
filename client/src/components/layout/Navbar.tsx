@@ -198,7 +198,6 @@ export default function Navbar({
     }
   }
 
-  // Отслеживание текущей секции на главной странице для мягкой подсветки активного пункта в сайдбаре
   useEffect(() => {
     if (activeSeriesId) return
     const ids = MENU_ITEMS.map((item) => item.id)
@@ -286,7 +285,7 @@ export default function Navbar({
 
   return (
     <>
-      {/* Верхняя шапка: логотип по центру, кнопка открытия сайдбара справа */}
+
       <motion.header
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -341,11 +340,10 @@ export default function Navbar({
         </nav>
       </motion.header>
 
-      {/* Правый полновысотный стеклянный сайдбар поверх контента сайта */}
       <AnimatePresence>
         {menuOpen && (
           <>
-            {/* Прозрачный слой для закрытия по клику вне сайдбара — без затемнения и без размытия страницы */}
+
             <div
               aria-hidden="true"
               onClick={() => closeMenu(false)}
@@ -388,7 +386,7 @@ export default function Navbar({
               }
               className="fixed inset-y-0 right-0 z-50 flex h-dvh w-[min(88vw,390px)] flex-col justify-between overflow-hidden rounded-none bg-white/[0.06] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] pt-[calc(1.25rem+env(safe-area-inset-top,0px))] text-paper shadow-[inset_1px_0_0_rgba(255,255,255,0.12)] outline-none backdrop-blur-2xl backdrop-saturate-125 sm:px-7 sm:py-7"
             >
-              {/* Мягкий стеклянный блик в верхнем левом углу карточки */}
+
               <div
                 aria-hidden="true"
                 style={{
@@ -398,7 +396,6 @@ export default function Navbar({
                 className="pointer-events-none absolute inset-0"
               />
 
-              {/* 1. Шапка сайдбара: логотип M + Имя и фамилия + локация + кнопка закрытия */}
               <div className="relative z-10 flex items-center justify-between gap-3">
                 <a
                   href={`#${SECTION_IDS.home}`}
@@ -438,7 +435,6 @@ export default function Navbar({
                 </button>
               </div>
 
-              {/* 2. Центральная прокручиваемая навигация + быстрый переход по сериям */}
               <div className="scrollbar-none relative z-10 my-4 flex-1 space-y-5 overflow-y-auto overscroll-contain py-1">
                 <nav aria-label="Sidebar sections">
                   <ul className="space-y-1">
@@ -543,7 +539,6 @@ export default function Navbar({
                 )}
               </div>
 
-              {/* Переключатель языка DE / EN */}
               <div className="relative z-10 flex items-center justify-between rounded-2xl bg-white/[0.04] px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]">
                 <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-paper/45">
                   {ui.nav.language}
@@ -574,7 +569,6 @@ export default function Navbar({
                 </div>
               </div>
 
-              {/* 3. Нижний стеклянный блок быстрых контактов */}
               <div className="relative z-10 space-y-2 rounded-2xl bg-white/[0.05] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                 <div className="px-1">
                   <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-paper/40">

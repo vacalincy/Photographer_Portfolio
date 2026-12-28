@@ -50,15 +50,6 @@ type EditorialRow =
   | { kind: "centered-feature"; items: [IndexedPhoto] }
   | { kind: "two-wide"; items: [IndexedPhoto, IndexedPhoto] };
 
-/**
- * Раскладывает фотографии категории в разнообразные сетки,
- * где КАЖДЫЙ ряд строго симметричен и выровнен ровно по центральной оси страницы:
- * 1) full-wide — большая горизонтальная панорама на всю ширину (100%)
- * 2) two-vertical — два высоких столбика 6 + 6 (3:4)
- * 3) three-columns — три ровных столбика в ряд 4 + 4 + 4 (3:4)
- * 4) centered-feature — крупный кинематографичный кадр строго по центру (78% ширины с равными полями)
- * 5) two-wide — два широких горизонтальных кадра 6 + 6 (4:3)
- */
 function buildEditorialRows(
   photos: GalleryPhoto[],
   coverSrc: string,
@@ -68,7 +59,6 @@ function buildEditorialRows(
     lightboxIndex: idx,
   }));
 
-  // Если первый кадр совпадает с обложкой Hero, переносим его в конец, чтобы сразу после текста шёл новый кадр
   if (indexed.length > 1 && indexed[0].photo.src === coverSrc) {
     const first = indexed.shift()!;
     indexed.push(first);
@@ -241,7 +231,7 @@ export default function CategoryGalleryPage({
 
   return (
     <div className="text-paper">
-      {/* 1. Полноэкранный Hero категории */}
+
       <section
         ref={heroRef}
         aria-label={series.title}
@@ -269,7 +259,6 @@ export default function CategoryGalleryPage({
           className="amb-hero-fallback pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0D0D]/40 via-[#0D0D0D]/15 to-[#0D0D0D]/45"
         />
 
-        {/* Кнопка возврата слева вверху */}
         <button
           type="button"
           onClick={onBack}
@@ -279,7 +268,6 @@ export default function CategoryGalleryPage({
           <span>Back</span>
         </button>
 
-        {/* Заголовок серии по центру */}
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-6 text-center">
           <SplitText
             as="h1"
@@ -291,7 +279,6 @@ export default function CategoryGalleryPage({
           />
         </div>
 
-        {/* Нижний призыв SCROLL ∨ */}
         <button
           type="button"
           onClick={scrollToIntro}
@@ -316,7 +303,6 @@ export default function CategoryGalleryPage({
         </button>
       </section>
 
-      {/* 2. Текстовый вводный блок */}
       <section
         id="category-intro"
         className="mx-auto max-w-[1100px] px-5 py-14 sm:px-6 md:px-12 md:py-28"
@@ -340,7 +326,6 @@ export default function CategoryGalleryPage({
         </div>
       </section>
 
-      {/* 3. Разнообразные центрированные сетки с глубоким оконным параллаксом на КАЖДОЙ фотографии */}
       <section
         aria-label={`${series.title} gallery`}
         className="mx-auto max-w-[1440px] space-y-6 px-5 pb-16 sm:px-6 md:space-y-16 md:px-12 md:pb-32"
@@ -450,7 +435,6 @@ export default function CategoryGalleryPage({
             );
           }
 
-          // centered-feature: крупный акцентный кадр строго по центру оси страницы с равными полями слева и справа
           return (
             <div key={`row-${rowIdx}`} {...ambientProps} className="w-full">
               <div className="mx-auto w-[86%] md:w-[78%]">

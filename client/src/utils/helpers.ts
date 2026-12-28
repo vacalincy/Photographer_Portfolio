@@ -1,10 +1,5 @@
 export const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-/**
- * Точное выравнивание секции при навигации:
- * - Компактные секции (About, Process, Contact) центрируются по вертикали под логотипом M.
- * - Галереи (Projects, Additional Work) становятся ровно по верхней кромке без захвата предыдущего блока.
- */
 export function scrollToSection(id: string, reduced = false): void {
   const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth'
 

@@ -33,7 +33,6 @@ export default function Process() {
   const deckRectRef = useRef<DOMRect | null>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
 
-  // На мобильном / узком экране (< 1024px) активная карточка всегда выбирается по близости её центра к середине экрана при скролле
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
     let rafId = 0;
@@ -80,7 +79,6 @@ export default function Process() {
     };
   }, [modeId]);
 
-  // Пружинный студийный свет за карточками без чтения DOM на каждый mousemove
   const rawX = useMotionValue(360);
   const rawY = useMotionValue(180);
   const lightX = useSpring(rawX, { stiffness: 140, damping: 26, mass: 0.6 });
@@ -142,7 +140,7 @@ export default function Process() {
       className="px-5 pb-20 pt-24 text-paper sm:px-6 md:px-12 md:pb-40 md:pt-56"
     >
       <div className="mx-auto max-w-[1440px]">
-        {/* Верхняя шапка секции: заголовок и подзаголовок слева + переключатель формата съёмки справа */}
+
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <SplitText
@@ -161,7 +159,6 @@ export default function Process() {
             </motion.p>
           </div>
 
-          {/* Переключатель двух сценариев работы Милана */}
           <motion.div
             {...reveal(0.1)}
             className="flex flex-col items-start gap-2.5 lg:items-end"
@@ -215,7 +212,6 @@ export default function Process() {
           </motion.div>
         </div>
 
-        {/* Интерактивная дека из 3 этапов: плавный нативный grid-переход без FLIP-растяжения букв и без прыжков переноса строк */}
         <motion.div
           ref={deckRef}
           {...reveal(0.14)}
@@ -260,7 +256,7 @@ export default function Process() {
                       : "bg-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-white/[0.048]"
                   }`}
                 >
-                  {/* Мягкий внутренний световой ореол активной карточки (анимируется только GPU opacity) */}
+
                   <div
                     aria-hidden="true"
                     style={{
@@ -273,7 +269,7 @@ export default function Process() {
                   />
 
                   <div className="relative z-10">
-                    {/* Верхняя строка: номер шага + плашка этапа */}
+
                     <div className="flex items-center justify-between gap-3">
                       <span
                         className={`inline-flex h-10 items-center rounded-full px-4 font-sans text-xs font-semibold tracking-[0.08em] tabular-nums transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -316,7 +312,6 @@ export default function Process() {
                       </div>
                     </div>
 
-                    {/* Текстовый блок фиксированной оптической ширины на десктопе — строки НЕ перепрыгивают при расширении карточки */}
                     <div className="mt-6 grid">
                       <AnimatePresence initial={false}>
                         <motion.div
@@ -367,7 +362,6 @@ export default function Process() {
           </div>
         </motion.div>
 
-        {/* Нижняя кнопка перехода к заявке слева под декой */}
         <motion.div
           {...reveal(0.18)}
           className="mt-8 flex items-center justify-start px-2"

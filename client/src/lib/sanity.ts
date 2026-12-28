@@ -29,9 +29,6 @@ export type SanityImageWithHotspot = {
   hotspot?: { x?: number; y?: number }
 }
 
-/**
- * Генерирует оптимизированный URL изображения (автоматический WebP/AVIF + нужная ширина).
- */
 export function buildSanityImageUrl(
   source: SanityImageInput,
   width: number,
@@ -45,9 +42,6 @@ export function buildSanityImageUrl(
     .url()
 }
 
-/**
- * Генерирует адаптивный srcSet для Sanity CDN (мобилка грузит лёгкие 360-750px кадры, 4K — крупные).
- */
 export function buildSanitySrcSet(
   source: SanityImageInput,
   widths: readonly number[] = [480, 900, 1400, 1800],
@@ -58,9 +52,6 @@ export function buildSanitySrcSet(
     .join(', ')
 }
 
-/**
- * Превращает hotspot (0..1) из админки Sanity в CSS objectPosition ("X% Y%").
- */
 export function hotspotToObjectPosition(
   hotspot?: { x?: number; y?: number } | null,
   fallback = '50% 50%',

@@ -10,7 +10,6 @@
   --muted: #9a9aa0;
   --accent: #e5484d;
 
-  /* Кривая анимаций (Emil Kowalski design-eng) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -33,7 +32,6 @@
     overscroll-behavior: none;
   }
 
-  /* Убираем задержку 300ms и случайное выделение текста на кнопках */
   button,
   a,
   [role='button'] {
@@ -63,7 +61,6 @@
     @apply font-sans text-[10px] font-medium uppercase tracking-hud tabular-nums md:text-[11px];
   }
 
-  /* Тактильный отклик нажатия для интерактивных элементов */
   .pressable {
     transition:
       transform 150ms var(--ease-out),
@@ -75,7 +72,6 @@
     transform: scale(0.97);
   }
 
-  /* Мягкие поля без подчёркивающих линий и рамок; >=16px предотвращает iOS-зум */
   .field-soft {
     @apply w-full rounded-xl border-0 bg-white/[0.045] px-4 py-3.5 font-sans text-base font-normal text-paper placeholder:text-paper/30;
     font-size: max(1rem, 1em);
@@ -108,7 +104,6 @@
     box-shadow: 0 0 0 1000px #161618 inset;
   }
 
-  /* Адаптированная кнопка отправки из Uiverse (gharsh11032000_loud-chicken-53) */
   .uiverse-cta-btn {
     position: relative;
     display: inline-flex;
@@ -205,7 +200,6 @@
     }
   }
 
-  /* Адаптированная кнопка Back to Top из Uiverse (vinodjangid07_afraid-falcon-17) под графитовый футер */
   .uiverse-top-btn {
     position: relative;
     display: inline-flex;
@@ -278,7 +272,6 @@
   display: none;
 }
 
-/* Фиксированный многослойный ambient-фон по точной архитектуре yizhenzhang.art */
 .amb-stack {
   position: fixed;
   inset: 0;
@@ -344,7 +337,6 @@ html[data-amb-live='true'] .amb-hero-fallback {
   display: none;
 }
 
-/* Полностью скрываем системный курсор на десктопе и анимируем вращение/пульсацию точек */
 @media (hover: hover) and (pointer: fine) {
   body.custom-cursor-active,
   body.custom-cursor-active * {

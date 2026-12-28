@@ -20,22 +20,17 @@ async function resolveWeb3FormsKey(): Promise<string | null> {
       }
     }
   } catch {
-    // Fallback на серверный POST /api/contact (например, локальный Express)
+
   }
 
   cachedWeb3Key = null
   return null
 }
 
-/**
- * Отправляет форму контактов:
- * - через клиентский запрос в Web3Forms (требование бесплатного тарифа Web3Forms), если задан WEB3FORMS_KEY
- * - иначе через серверный POST /api/contact (SMTP / Resend)
- */
 export const sendContactForm = async (
   data: ContactFormData,
 ): Promise<ApiResponse> => {
-  // Honeypot-проверка
+
   if (data.website && data.website.trim().length > 0) {
     return { success: true }
   }

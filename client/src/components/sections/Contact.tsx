@@ -51,7 +51,6 @@ export default function Contact() {
   const confirmHeadingRef = useRef<HTMLHeadingElement>(null)
   const copyTimerRef = useRef<number | null>(null)
 
-  // Пружинный студийный блик из блока How It Works (0 React re-renders)
   const rawX = useMotionValue(380)
   const rawY = useMotionValue(260)
   const lightX = useSpring(rawX, { stiffness: 145, damping: 24, mass: 0.6 })
@@ -107,7 +106,6 @@ export default function Contact() {
     return ui.contact.validationMessage
   }
 
-  // Валидация только после завершения ввода (blur) и мгновенное снятие ошибки при исправлении (input)
   const handleFieldBlur = (
     e: FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
@@ -198,7 +196,7 @@ export default function Contact() {
       className="px-5 pb-12 pt-24 text-paper sm:px-6 md:px-12 md:pb-16 md:pt-52"
     >
       <div className="mx-auto max-w-[1440px]">
-        {/* Спокойный заголовок над витриной формы с побуквенным проявлением */}
+
         <SplitText
           as="h2"
           id="contact-heading"
@@ -210,14 +208,13 @@ export default function Contact() {
           className="font-serif text-[clamp(2.1rem,3.6vw,3.1rem)] font-normal leading-[1.06] tracking-[-0.015em] text-paper"
         />
 
-        {/* Внешняя спокойная сцена с вложенным тёмным боксом формы справа */}
         <motion.div
           ref={stageRef}
           {...reveal(0.1)}
           onMouseMove={handleStageMouseMove}
           className="group/stage relative mt-6 overflow-hidden rounded-[24px] bg-white/[0.035] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.35)] sm:p-7 md:mt-8 lg:p-9"
         >
-          {/* Пружинный студийный свет за карточкой на десктопе */}
+
           {!reduced && (
             <motion.div
               aria-hidden="true"
@@ -227,7 +224,7 @@ export default function Contact() {
           )}
 
           <div className="relative z-10 grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Левая часть витрины: призыв, факты доверия и быстрые контакты */}
+
             <div className="flex flex-col justify-between gap-8 lg:col-span-5 lg:py-2">
               <div>
                 <SplitText
@@ -269,7 +266,6 @@ export default function Contact() {
                 </ul>
               </div>
 
-              {/* Прямые контакты в один клик (копирование почты + Instagram) */}
               <div className="space-y-3">
                 <p className="eyebrow text-paper/40">{ui.contact.directChannels}</p>
 
@@ -301,7 +297,6 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* Правая часть: вложенный глубокий тёмный бокс формы */}
             <motion.div
               initial={
                 reduced ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.98 }
@@ -384,7 +379,7 @@ export default function Contact() {
                       aria-labelledby="contact-heading"
                       className="space-y-5"
                     >
-                      {/* Скрытое honeypot-поле от спам-ботов */}
+
                       <input
                         type="text"
                         name="website"
@@ -471,7 +466,6 @@ export default function Contact() {
                         </div>
                       </div>
 
-                      {/* Скользящая пружинная капсула выбора мессенджера (эффект из предыдущего блока) */}
                       <fieldset>
                         <legend className="eyebrow mb-2.5 text-paper/55">
                           {ui.contact.channelLabel}

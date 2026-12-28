@@ -46,7 +46,7 @@ export default function Footer({ onNavigateSection }: FooterProps) {
         transition={{ duration: reduced ? 0.2 : 0.56, ease: EASE_OUT }}
         className="mx-auto flex max-w-[1440px] flex-col items-center"
       >
-        {/* Мобильная раскладка: два симметричных столбика ссылок по центру, а логотип M — внизу рядом с иконками */}
+
         <div className="grid w-full max-w-[340px] grid-cols-2 justify-items-center gap-x-8 md:hidden">
           <nav aria-label="Footer primary links" className="flex flex-col items-start">
             {footerLeft.map((item) => (
@@ -81,7 +81,6 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </nav>
         </div>
 
-        {/* Десктоп: симметричная 3-колоночная сетка с логотипом M по центру */}
         <div className="hidden w-full md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-12 lg:gap-16">
           <nav
             aria-label="Footer left navigation"
@@ -137,7 +136,6 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </nav>
         </div>
 
-        {/* Круглые кнопки соцсетей + Uiverse кнопка Back to Top (на мобильном логотип M в этом же ряду) */}
         <div className="mt-9 flex items-center justify-center gap-3 md:mt-10">
           <button
             type="button"
@@ -191,7 +189,6 @@ export default function Footer({ onNavigateSection }: FooterProps) {
           </button>
         </div>
 
-        {/* Копирайт внизу по центру */}
         <p className="mt-8 text-center font-sans text-xs font-light text-paper/45">
           © {year} {site.name} — {site.location}. {site.availability}.
         </p>

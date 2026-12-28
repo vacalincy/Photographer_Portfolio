@@ -24,7 +24,6 @@ const CONTACT_METHODS = new Set([
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-// Базовый in-memory лимит: до 5 заявок в час с одного IP на тёплом инстансе
 const rateBuckets = new Map<string, { count: number; resetAt: number }>()
 const WINDOW_MS = 60 * 60 * 1000
 const MAX_REQUESTS = 5
@@ -101,7 +100,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  // Honeypot-ловушка от ботов: молча отвечаем success, но письмо не отправляем
   if (typeof body.website === 'string' && body.website.trim().length > 0) {
     res.status(200).json({ success: true })
     return

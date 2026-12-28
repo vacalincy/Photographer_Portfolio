@@ -18,21 +18,12 @@ function smoothstep(t: number): number {
   return c * c * (3 - 2 * c)
 }
 
-/**
- * Фиксированный многослойный ambient-фон по точной архитектуре yizhenzhang.art:
- * - реальные снимки с CSS filter: blur(56px) saturate(0.9), transform: scale(1.18)
- * - собственная тёмная вуаль rgba(13, 13, 13, 0.58) внутри каждого размытого слоя (::after)
- * - для Hero категории — неразмытый слой 0 (.amb-hero) с градиентной тенью внутри фиксированного стека,
- *   чтобы при скролле вниз граница Hero не давала горизонтального шва
- * - покадровый пересчёт прозрачностей через cubic smoothstep на окне высотой в полный экран (1vh)
- */
 export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
   const reduced = Boolean(useReducedMotion())
   const [zones, setZones] = useState<AmbientZone[]>([])
   const layerRefs = useRef<Array<HTMLDivElement | null>>([])
   const zoneElsRef = useRef<HTMLElement[]>([])
 
-  // Синхронное сканирование вертикальных зон [data-ambient-zone] до отрисовки кадра
   useLayoutEffect(() => {
     if (reduced) {
       zoneElsRef.current = []
@@ -95,7 +86,6 @@ export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
     return () => observer.disconnect()
   }, [routeKey, reduced])
 
-  // Плавное скролл-смешивание соседних зон на окне в 1vh (без React-ререндеров)
   useLayoutEffect(() => {
     if (reduced || zones.length === 0) {
       delete document.documentElement.dataset.ambLive

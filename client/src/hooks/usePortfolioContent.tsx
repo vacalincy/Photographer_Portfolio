@@ -566,13 +566,13 @@ export function PortfolioContentProvider({ children }: { children: ReactNode }) 
         try {
           window.localStorage.setItem(SANITY_CACHE_KEY, JSON.stringify(data))
         } catch {
-          // ignore quota errors
+
         }
       }
       setRawPayload(data)
       setFailed(false)
     } catch (err) {
-      // При недоступности сети или пустом проекте остаются локальные данные
+
       console.warn('Sanity fetch skipped, using local content:', err)
       setFailed(true)
     }

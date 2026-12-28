@@ -27,7 +27,6 @@ function SeriesBand({
     offset: ['start end', 'end start'],
   })
 
-  // Глубокий оконный параллакс в стиле timtadder.com/projects (~520px хода на десктопе)
   const parallaxY = useTransform(scrollYProgress, [0, 1], ['-19%', '19%'])
   const titleY = useTransform(scrollYProgress, [0, 1], ['32px', '-32px'])
 
@@ -72,7 +71,6 @@ function SeriesBand({
         />
       )}
 
-      {/* Бесшовный кликабельный слой с встречным ходом типографики */}
       <button
         type="button"
         onClick={onOpen}

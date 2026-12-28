@@ -37,7 +37,6 @@ type CardBox = {
   height: number
 }
 
-// Кэш реальных пропорций (naturalWidth / naturalHeight), чтобы центральный кадр никогда не обрезался
 const aspectCache = new Map<string, number>()
 
 function getViewport(): ViewportSize {
@@ -45,9 +44,6 @@ function getViewport(): ViewportSize {
   return { vw: window.innerWidth, vh: window.innerHeight }
 }
 
-/**
- * Полный размер кадра в центре (0px обрезки, родные пропорции) с балансом оптической площади.
- */
 function getFullPhotoBox(ratio: number, { vw, vh }: ViewportSize): CardBox {
   const safeRatio = Number.isFinite(ratio) && ratio > 0.2 ? ratio : 0.75
   const isMobile = vw < 640
@@ -65,10 +61,6 @@ function getFullPhotoBox(ratio: number, { vw, vh }: ViewportSize): CardBox {
   }
 }
 
-/**
- * Плавная кривая раскрытия рамки из бокового формата веера (|r| >= 1) в полный родной формат (r = 0).
- * Основное раскрытие вширь происходит после выхода карточки на передний план (|r| < 0.5).
- */
 function getMorphFactor(absR: number): number {
   if (absR >= 1) return 0
   if (absR <= 0) return 1
@@ -124,7 +116,6 @@ function CarouselCard({
 }: CarouselCardProps) {
   const rel = useTransform(trackPos, (pos) => slot - pos)
 
-  // Плавный морфинг рамки: сбоку (|r| >= 1) все карточки строго единого размера sideBox, в центре (r = 0) — полный родной формат fullBox
   const width = useTransform(rel, (r) => {
     const m = getMorphFactor(Math.abs(r))
     return sideBox.width + m * (fullBox.width - sideBox.width)
@@ -135,7 +126,6 @@ function CarouselCard({
     return sideBox.height + m * (fullBox.height - sideBox.height)
   })
 
-  // Масштаб ступеней лесенки для дальних боковых карточек (1.0 -> 0.85 -> 0.72)
   const scale = useTransform(rel, (r) => computeSideTierScale(Math.abs(r)))
 
   const x = useTransform(trackPos, (pos) => {
@@ -144,17 +134,15 @@ function CarouselCard({
     if (absR < 1e-4) return 0
     const sign = r < 0 ? -1 : 1
 
-    // Непрерывная полуширина текущего центрального кадра (чтобы веер мягко раздвигался под широкое фото и собирался под узкое)
     const k = Math.floor(pos)
     const f = pos - k
     const centerFullW =
       (1 - f) * getFullWidthAtSlot(k) + f * getFullWidthAtSlot(k + 1)
 
-    // Позиция первой ступени веера (|r| = 1): аккуратный вылет и нахлёст за центральный кадр
     const restX1 = centerFullW * 0.5 + sideBox.width * 0.2
 
     if (absR <= 1) {
-      // В точке смены слоя (pos = k + 0.5, |r| = 0.5) разводим две карточки ровно за сумму их текущих полуширин
+
       const mHalf = getMorphFactor(0.5)
       const wHalfA = sideBox.width + mHalf * (getFullWidthAtSlot(k) - sideBox.width)
       const wHalfB =
@@ -309,7 +297,6 @@ export default function SeriesLightbox({
     })
   }, [photos, viewport, aspectVersion])
 
-  // Единый размер всех боковых карточек веера: масштабируется вместе с экраном (вплоть до 4K) и всегда ниже центрального кадра
   const sideBox = useMemo<CardBox>(() => {
     const maxPortraitH = Math.min(viewport.vh * 0.78, 1600)
     const minCenterH =
@@ -574,7 +561,7 @@ export default function SeriesLightbox({
           onWheel={handleWheel}
           className="fixed inset-0 z-50 flex h-dvh w-screen select-none items-center justify-center overflow-hidden bg-[#0D0D0D]"
         >
-          {/* Ambient размытый фон в стиле всего сайта, перетекающий под цвет активного фото */}
+
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0D0D0D]"
@@ -610,7 +597,6 @@ export default function SeriesLightbox({
             />
           </div>
 
-          {/* Минимальная кнопка закрытия × без текста */}
           <button
             ref={closeBtnRef}
             type="button"
@@ -626,7 +612,6 @@ export default function SeriesLightbox({
             </span>
           </button>
 
-          {/* Ровный симметричный веер по бокам + раскрытие в полный формат в центре */}
           <div
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}

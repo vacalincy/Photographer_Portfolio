@@ -19,7 +19,6 @@ export default function Hero() {
     offset: ["start start", "end start"],
   });
 
-  // Выраженный глубинный параллакс портрета и текста при прокрутке
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
   const bgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0px", "-56px"]);
@@ -32,7 +31,7 @@ export default function Hero() {
       aria-label={site.name}
       className="relative h-svh min-h-[560px] w-full overflow-hidden bg-canvas"
     >
-      {/* Высокий слой портрета с запасом сверху/снизу для глубокого параллакса без зазоров */}
+
       <motion.div
         style={reduced ? undefined : { y: bgY, scale: bgScale }}
         className="absolute inset-x-0 -bottom-[6%] -top-[28%] will-change-transform"
@@ -55,7 +54,6 @@ export default function Hero() {
         )}
       </motion.div>
 
-      {/* Плавная входная вуаль (fade-out занавеса при первом заходе на сайт) */}
       {!reduced && (
         <motion.div
           aria-hidden="true"
@@ -66,13 +64,11 @@ export default function Hero() {
         />
       )}
 
-      {/* Мягкий графитовый градиент в единый фон */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D0D0D]/35 via-transparent to-[#0D0D0D]/85"
       />
 
-      {/* Крупное имя с побуквенным выходом снизу вверх + описание под ним */}
       <motion.div
         style={reduced ? undefined : { y: textY, opacity: textOpacity }}
         className="absolute bottom-0 left-6 right-6 z-10 pb-[calc(2.25rem+env(safe-area-inset-bottom,0px))] md:left-12 md:right-12 md:pb-14"

@@ -51,7 +51,6 @@ function PortfolioShell() {
     }
   }, [refreshContent])
 
-  // Синхронизация с кнопкой «Назад» в браузере
   useEffect(() => {
     const syncFromHash = () => {
       const match = window.location.hash.match(/^#\/series\/([a-z0-9-]+)$/)

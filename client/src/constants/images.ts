@@ -1,4 +1,3 @@
-// Ссылки на изображения из public/images/
 const g = (name: string) => ({
   src: `/images/gallery/${name}.jpg`,
   thumb: `/images/gallery/${name}-thumb.jpg`,

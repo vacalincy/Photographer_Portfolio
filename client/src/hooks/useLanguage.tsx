@@ -16,7 +16,7 @@ function detectInitialLanguage(): Language {
     const saved = window.localStorage.getItem(STORAGE_KEY)
     if (saved === 'de' || saved === 'en') return saved
   } catch {
-    // ignore storage errors
+
   }
   const browserLang = (
     window.navigator.languages?.[0] ||
@@ -49,7 +49,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, next)
     } catch {
-      // ignore storage errors
+
     }
   }
 
