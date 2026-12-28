@@ -3,14 +3,14 @@
 ![Milan Cvijetić Banner](client/public/images/banner.svg)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/-React_18-black?style=for-the-badge&logoColor=white&logo=react&color=61DAFB" alt="react" />
-  <img src="https://img.shields.io/badge/-TypeScript-black?style=for-the-badge&logoColor=white&logo=typescript&color=3178C6" alt="typescript" />
-  <img src="https://img.shields.io/badge/-Vite_6-black?style=for-the-badge&logoColor=white&logo=vite&color=646CFF" alt="vite" />
-  <img src="https://img.shields.io/badge/-Tailwind_CSS-black?style=for-the-badge&logoColor=white&logo=tailwindcss&color=06B6D4" alt="tailwind" />
-  <img src="https://img.shields.io/badge/-Framer_Motion-black?style=for-the-badge&logoColor=white&logo=framer&color=0055FF" alt="framer-motion" />
-  <img src="https://img.shields.io/badge/-Sanity_CMS-black?style=for-the-badge&logoColor=white&logo=sanity&color=F03E2F" alt="sanity" />
-  <img src="https://img.shields.io/badge/-Cloudflare_Pages-black?style=for-the-badge&logoColor=white&logo=cloudflarepages&color=F38020" alt="cloudflare-pages" />
-  <img src="https://img.shields.io/badge/-All_Rights_Reserved-black?style=for-the-badge&logoColor=white&color=red" alt="license" />
+  <img src="https://img.shields.io/badge/React_18-1A1A1A?style=flat-square&logo=react&logoColor=F4F4F2" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-1A1A1A?style=flat-square&logo=typescript&logoColor=F4F4F2" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite_6-1A1A1A?style=flat-square&logo=vite&logoColor=F4F4F2" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/Tailwind-1A1A1A?style=flat-square&logo=tailwindcss&logoColor=F4F4F2" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Framer_Motion-1A1A1A?style=flat-square&logo=framer&logoColor=F4F4F2" alt="Framer Motion" />
+  <img src="https://img.shields.io/badge/Sanity_CMS-1A1A1A?style=flat-square&logo=sanity&logoColor=F4F4F2" alt="Sanity CMS" />
+  <img src="https://img.shields.io/badge/Cloudflare_Pages-1A1A1A?style=flat-square&logo=cloudflarepages&logoColor=F4F4F2" alt="Cloudflare Pages" />
+  <img src="https://img.shields.io/badge/All_Rights_Reserved-1A1A1A?style=flat-square&logoColor=F4F4F2" alt="All Rights Reserved" />
 </p>
 
 </div>
@@ -112,7 +112,7 @@ Eliminates redundant fallback downloads on initial mount, caches Sanity queries 
 ## Project Structure
 
 ```
-Milan_Portfolio/
+Photographer_Portfolio/
 ├── client/                             # React 18 + TypeScript + Vite Frontend
 │   ├── functions/api/contact.ts        # Cloudflare Pages Function (/api/contact)
 │   ├── api/contact.ts                  # Vercel serverless fallback (/api/contact)
