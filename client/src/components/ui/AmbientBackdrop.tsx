@@ -97,8 +97,11 @@ export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
     const anchorScrollY = new Float64Array(count)
     const opacities = new Float64Array(count)
 
+    let lastWidth = window.innerWidth
+    let stableVh = window.innerHeight || 900
+
     const measureAnchors = () => {
-      const vh = window.innerHeight || 900
+      const vh = stableVh
       const scrollY = window.scrollY
       const els = zoneElsRef.current
 
@@ -184,6 +187,9 @@ export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
     }
 
     const onResize = () => {
+      if (window.innerWidth === lastWidth) return
+      lastWidth = window.innerWidth
+      stableVh = window.innerHeight || 900
       measureAnchors()
       updateOpacities()
     }

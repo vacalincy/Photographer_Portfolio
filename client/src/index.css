@@ -278,6 +278,9 @@
   z-index: 0;
   overflow: hidden;
   contain: strict;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   pointer-events: none;
   background-color: var(--canvas);
 }
@@ -286,6 +289,9 @@
   position: absolute;
   inset: 0;
   opacity: 0;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   will-change: opacity;
 }
 

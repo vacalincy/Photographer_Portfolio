@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import SplitText from "@/components/ui/SplitText";
 import { EASE_OUT, SECTION_IDS } from "@/constants";
 import { usePortfolioContent } from "@/hooks/usePortfolioContent";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { scrollToSection } from "@/utils";
 
 const HIGHLIGHT_ICONS: readonly ReactNode[] = [
@@ -77,6 +78,7 @@ const HIGHLIGHT_ICONS: readonly ReactNode[] = [
 
 export default function About() {
   const reduced = Boolean(useReducedMotion());
+  const isDesktop = useIsDesktop();
   const { about, site } = usePortfolioContent();
 
   const reveal = (delay = 0) =>
@@ -150,14 +152,18 @@ export default function About() {
 
           <motion.div
             initial={
-              reduced
-                ? { opacity: 0 }
-                : { opacity: 0, y: 20 }
+              !isDesktop
+                ? false
+                : reduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 20 }
             }
             whileInView={
-              reduced
-                ? { opacity: 1 }
-                : { opacity: 1, y: 0 }
+              !isDesktop
+                ? undefined
+                : reduced
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0 }
             }
             viewport={{ once: true, amount: 0.14 }}
             transition={{
@@ -176,7 +182,7 @@ export default function About() {
                   srcSet={about.portraitSrcSet}
                   sizes="(max-width: 768px) 90vw, 460px"
                   alt={`${site.name} portrait`}
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   style={{ objectPosition: about.portraitPosition }}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
