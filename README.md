@@ -62,8 +62,8 @@ Designed around calm dark minimalism (`#0D0D0D`), atmospheric blurred backdrops,
 
 ### ⚡ Performance & Mobile Polish
 
-- **99 / 100 Lighthouse Performance**, **100 / 100 Accessibility**, **100 / 100 SEO**.
-- Responsive `srcSet` delivery (`360w`–`2000w` WebP), `localStorage` content caching, non-blocking font loading, and scroll-center step tracking on mobile.
+- **99 / 100 Lighthouse Performance (Mobile)**, **100 / 100 Accessibility**, **100 / 100 SEO**.
+- Responsive `srcSet` delivery (`360w`–`2000w` WebP/AVIF via `.auto('format')`), `localStorage` content caching, non-blocking font loading, and scroll-center step tracking on mobile.
 
 ---
 
@@ -96,7 +96,7 @@ Fixed multi-layer blurred backdrop (`blur(56px)`, `smoothstep` scroll interpolat
 ### 2. Custom `PhotoOrderBoard` in Sanity Studio
 Built directly with Sanity's authenticated `useClient`, allowing the photographer to drag-and-drop photo order and switch per-photo editorial grid sizes (`full-wide`, `two-vertical`, `three-columns`, etc.) in one visual view without writing code.
 
-### 3. Zero-Double-Fetch Responsive WebP Pipeline
+### 3. Zero-Double-Fetch Responsive WebP/AVIF Pipeline
 Eliminates redundant fallback downloads on initial mount, caches Sanity queries in `localStorage`, and serves tailored `srcSet` breakpoints (`360w`–`2000w`) with `preconnect` hints to `cdn.sanity.io`.
 
 ---
