@@ -3,14 +3,14 @@
 ![Milan Cvijetić Banner](client/public/images/banner.svg)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/React_18-1A1A1A?style=flat-square&logo=react&logoColor=F4F4F2" alt="React 18" />
-  <img src="https://img.shields.io/badge/TypeScript-1A1A1A?style=flat-square&logo=typescript&logoColor=F4F4F2" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite_6-1A1A1A?style=flat-square&logo=vite&logoColor=F4F4F2" alt="Vite 6" />
-  <img src="https://img.shields.io/badge/Tailwind-1A1A1A?style=flat-square&logo=tailwindcss&logoColor=F4F4F2" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Framer_Motion-1A1A1A?style=flat-square&logo=framer&logoColor=F4F4F2" alt="Framer Motion" />
-  <img src="https://img.shields.io/badge/Sanity_CMS-1A1A1A?style=flat-square&logo=sanity&logoColor=F4F4F2" alt="Sanity CMS" />
-  <img src="https://img.shields.io/badge/Cloudflare_Pages-1A1A1A?style=flat-square&logo=cloudflarepages&logoColor=F4F4F2" alt="Cloudflare Pages" />
-  <img src="https://img.shields.io/badge/All_Rights_Reserved-1A1A1A?style=flat-square&logoColor=F4F4F2" alt="All Rights Reserved" />
+  <img src="https://img.shields.io/badge/React_18-0D0D0D?style=for-the-badge&logo=react&logoColor=F4F4F2" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-262626?style=for-the-badge&logo=typescript&logoColor=F4F4F2" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite_6-161616?style=for-the-badge&logo=vite&logoColor=F4F4F2" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/Tailwind-333333?style=for-the-badge&logo=tailwindcss&logoColor=F4F4F2" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Framer_Motion-121212?style=for-the-badge&logo=framer&logoColor=F4F4F2" alt="Framer Motion" />
+  <img src="https://img.shields.io/badge/Sanity_CMS-2B2B2B?style=for-the-badge&logo=sanity&logoColor=F4F4F2" alt="Sanity CMS" />
+  <img src="https://img.shields.io/badge/Cloudflare_Pages-1E1E1E?style=for-the-badge&logo=cloudflarepages&logoColor=F4F4F2" alt="Cloudflare Pages" />
+  <img src="https://img.shields.io/badge/All_Rights_Reserved-3A3A3A?style=for-the-badge&logoColor=F4F4F2" alt="All Rights Reserved" />
 </p>
 
 </div>
