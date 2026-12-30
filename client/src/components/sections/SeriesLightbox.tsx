@@ -44,6 +44,139 @@ function getViewport(): ViewportSize {
   return { vw: window.innerWidth, vh: window.innerHeight }
 }
 
+function parseObjectPosition(pos?: string): [number, number] {
+  if (!pos) return [0.5, 0.5]
+  const parts = pos.trim().split(/\s+/)
+  const parsePart = (val: string | undefined, fallback: number) => {
+    if (!val) return fallback
+    if (val === 'left' || val === 'top') return 0
+    if (val === 'right' || val === 'bottom') return 1
+    if (val === 'center') return 0.5
+    const n = Number.parseFloat(val)
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n / 100)) : fallback
+  }
+  return [parsePart(parts[0], 0.5), parsePart(parts[1], 0.5)]
+}
+
+const BLUR_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [0, 0],
+  [-1.2, -1.2],
+  [1.2, -1.2],
+  [-1.2, 1.2],
+  [1.2, 1.2],
+  [0, -1.4],
+  [0, 1.4],
+  [-1.4, 0],
+  [1.4, 0],
+]
+
+function BlurredCanvasSlide({
+  photo,
+  viewport,
+}: {
+  photo: GalleryPhoto
+  viewport: ViewportSize
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const rawSrc = photo.thumb || photo.src
+    if (!rawSrc) return
+
+    const src =
+      photo.mono && rawSrc.includes('cdn.sanity.io')
+        ? `${rawSrc}${rawSrc.includes('?') ? '&' : '?'}sat=-100`
+        : rawSrc
+
+    const img = new Image()
+    img.decoding = 'async'
+
+    const paint = () => {
+      if (cancelled) return
+      const out = canvasRef.current
+      if (!out || img.naturalWidth <= 0 || img.naturalHeight <= 0) return
+
+      const outCtx = out.getContext('2d')
+      if (!outCtx) return
+
+      const c1 = document.createElement('canvas')
+      c1.width = 24
+      c1.height = 24
+      const ctx1 = c1.getContext('2d')
+
+      const c2 = document.createElement('canvas')
+      c2.width = 48
+      c2.height = 48
+      const ctx2 = c2.getContext('2d')
+
+      if (!ctx1 || !ctx2) return
+
+      ctx1.imageSmoothingEnabled = true
+      ctx2.imageSmoothingEnabled = true
+      outCtx.imageSmoothingEnabled = true
+
+      const targetRatio = Math.max(0.3, viewport.vw / Math.max(1, viewport.vh))
+      const imgRatio = img.naturalWidth / img.naturalHeight
+      const [fx, fy] = parseObjectPosition(photo.position)
+
+      let sw = img.naturalWidth
+      let sh = img.naturalHeight
+      if (imgRatio > targetRatio) {
+        sw = img.naturalHeight * targetRatio
+      } else {
+        sh = img.naturalWidth / targetRatio
+      }
+      const sx = (img.naturalWidth - sw) * fx
+      const sy = (img.naturalHeight - sh) * fy
+
+      ctx1.clearRect(0, 0, 24, 24)
+      ctx1.drawImage(img, sx, sy, sw, sh, 0, 0, 24, 24)
+
+      ctx2.clearRect(0, 0, 48, 48)
+      ctx2.globalAlpha = 1 / BLUR_OFFSETS.length
+      for (const [ox, oy] of BLUR_OFFSETS) {
+        ctx2.drawImage(c1, ox - 2, oy - 2, 52, 52)
+      }
+      ctx2.globalAlpha = 1
+
+      outCtx.clearRect(0, 0, out.width, out.height)
+      outCtx.globalAlpha = 1 / BLUR_OFFSETS.length
+      for (const [ox, oy] of BLUR_OFFSETS) {
+        outCtx.drawImage(c2, ox * 1.4 - 4, oy * 1.4 - 4, out.width + 8, out.height + 8)
+      }
+      outCtx.globalAlpha = 1
+
+      outCtx.fillStyle = photo.mono
+        ? 'rgba(13, 13, 13, 0.64)'
+        : 'rgba(13, 13, 13, 0.58)'
+      outCtx.fillRect(0, 0, out.width, out.height)
+      setReady(true)
+    }
+
+    img.onload = paint
+    img.src = src
+    if (img.complete && img.naturalWidth > 0) {
+      paint()
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [photo.thumb, photo.src, photo.mono, photo.position, viewport.vw, viewport.vh])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={96}
+      height={96}
+      style={{ opacity: ready ? 1 : 0 }}
+      className="h-full w-full transition-opacity duration-300"
+    />
+  )
+}
+
 function getFullPhotoBox(ratio: number, { vw, vh }: ViewportSize): CardBox {
   const safeRatio = Number.isFinite(ratio) && ratio > 0.2 ? ratio : 0.75
   const isMobile = vw < 640
@@ -126,12 +259,16 @@ function CarouselCard({
     return sideBox.height + m * (fullBox.height - sideBox.height)
   })
 
+  const y = useTransform(height, (h) => -h * 0.5)
   const scale = useTransform(rel, (r) => computeSideTierScale(Math.abs(r)))
 
   const x = useTransform(trackPos, (pos) => {
     const r = slot - pos
     const absR = Math.abs(r)
-    if (absR < 1e-4) return 0
+    const m = getMorphFactor(absR)
+    const curW = sideBox.width + m * (fullBox.width - sideBox.width)
+
+    if (absR < 1e-4) return -curW * 0.5
     const sign = r < 0 ? -1 : 1
 
     const k = Math.floor(pos)
@@ -141,8 +278,8 @@ function CarouselCard({
 
     const restX1 = centerFullW * 0.5 + sideBox.width * 0.2
 
+    let offsetX: number
     if (absR <= 1) {
-
       const mHalf = getMorphFactor(0.5)
       const wHalfA = sideBox.width + mHalf * (getFullWidthAtSlot(k) - sideBox.width)
       const wHalfB =
@@ -150,22 +287,20 @@ function CarouselCard({
       const neededMidX = 0.515 * 0.5 * (wHalfA + wHalfB)
       const extraArc = Math.max(0.06 * sideBox.width, neededMidX - 0.5 * restX1)
 
-      return sign * (restX1 * absR + extraArc * 4 * absR * (1 - absR))
+      offsetX = sign * (restX1 * absR + extraArc * 4 * absR * (1 - absR))
+    } else if (absR <= 2) {
+      offsetX = sign * (restX1 + (absR - 1) * sideBox.width * 0.48)
+    } else if (absR <= 3) {
+      offsetX = sign * (restX1 + sideBox.width * (0.48 + (absR - 2) * 0.42))
+    } else if (absR <= 4) {
+      offsetX = sign * (restX1 + sideBox.width * (0.9 + (absR - 3) * 0.36))
+    } else if (absR <= 5) {
+      offsetX = sign * (restX1 + sideBox.width * (1.26 + (absR - 4) * 0.31))
+    } else {
+      offsetX = sign * (restX1 + sideBox.width * (1.57 + (absR - 5) * 0.27))
     }
 
-    if (absR <= 2) {
-      return sign * (restX1 + (absR - 1) * sideBox.width * 0.48)
-    }
-    if (absR <= 3) {
-      return sign * (restX1 + sideBox.width * (0.48 + (absR - 2) * 0.42))
-    }
-    if (absR <= 4) {
-      return sign * (restX1 + sideBox.width * (0.9 + (absR - 3) * 0.36))
-    }
-    if (absR <= 5) {
-      return sign * (restX1 + sideBox.width * (1.26 + (absR - 4) * 0.31))
-    }
-    return sign * (restX1 + sideBox.width * (1.57 + (absR - 5) * 0.27))
+    return offsetX - curW * 0.5
   })
 
   const opacity = useTransform(rel, computeCardOpacity)
@@ -175,22 +310,30 @@ function CarouselCard({
   return (
     <motion.div
       style={{
+        left: '50%',
+        top: '50%',
         width,
         height,
         x,
+        y,
         scale,
         opacity,
         zIndex,
+        backfaceVisibility: 'hidden',
+        WebkitBackfaceVisibility: 'hidden',
       }}
       onClick={(e) => {
         e.stopPropagation()
         onSelect(slot)
       }}
-      className="absolute cursor-pointer overflow-hidden rounded-[8px] bg-[#141414] shadow-[0_32px_90px_rgba(0,0,0,0.72)] will-change-transform"
+      className="absolute cursor-pointer overflow-hidden rounded-[8px] bg-[#141414] shadow-[0_12px_30px_rgba(0,0,0,0.5)] md:shadow-[0_32px_90px_rgba(0,0,0,0.72)]"
     >
       <img
         src={photo.src}
+        srcSet={photo.srcSet}
+        sizes="(max-width: 640px) 85vw, 76vw"
         alt={photo.alt}
+        decoding="async"
         draggable={false}
         onLoad={(e) => {
           const el = e.currentTarget
@@ -559,9 +702,9 @@ export default function SeriesLightbox({
             if (!suppressClickRef.current) onClose()
           }}
           onWheel={handleWheel}
-          className="fixed inset-0 z-50 flex h-dvh w-screen select-none items-center justify-center overflow-hidden bg-[#0D0D0D]"
+          style={{ isolation: 'isolate' }}
+          className="fixed inset-0 z-50 select-none overflow-hidden bg-[#0D0D0D]"
         >
-
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0D0D0D]"
@@ -572,29 +715,12 @@ export default function SeriesLightbox({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: reduced ? 0.15 : 0.9, ease: EASE_OUT }}
+                transition={{ duration: reduced ? 0.15 : 0.75, ease: EASE_OUT }}
                 className="absolute inset-0"
               >
-                <img
-                  src={activePhoto.src}
-                  alt=""
-                  style={{
-                    objectPosition: activePhoto.position ?? '50% 50%',
-                    filter: activePhoto.mono
-                      ? 'grayscale(1) brightness(0.78) blur(60px) saturate(0.9)'
-                      : 'blur(60px) saturate(0.9)',
-                    transform: 'scale(1.2)',
-                  }}
-                  className="h-full w-full object-cover"
-                />
+                <BlurredCanvasSlide photo={activePhoto} viewport={viewport} />
               </motion.div>
             </AnimatePresence>
-            <div
-              className="absolute inset-0"
-              style={{
-                background: 'rgba(13, 13, 13, 0.58)',
-              }}
-            />
           </div>
 
           <button
@@ -605,7 +731,7 @@ export default function SeriesLightbox({
               onClose()
             }}
             aria-label="Close"
-            className="pressable fixed right-5 top-[calc(1.25rem+env(safe-area-inset-top,0px))] z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.08] text-xl font-light text-paper/85 backdrop-blur-md transition-colors duration-200 hover:bg-white/[0.16] hover:text-paper md:right-8 md:top-7"
+            className="pressable fixed right-5 top-[calc(1.25rem+env(safe-area-inset-top,0px))] z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.12] text-xl font-light text-paper/90 transition-colors duration-200 hover:bg-white/[0.2] hover:text-paper md:right-8 md:top-7"
           >
             <span aria-hidden="true" className="leading-none">
               ×
@@ -617,7 +743,8 @@ export default function SeriesLightbox({
             onPointerMove={handlePointerMove}
             onPointerUp={finishDrag}
             onPointerCancel={finishDrag}
-            className="relative z-10 flex h-full w-full cursor-grab touch-pan-y items-center justify-center active:cursor-grabbing"
+            onContextMenu={(e) => e.preventDefault()}
+            className="relative z-10 h-full w-full cursor-grab touch-none active:cursor-grabbing"
           >
             {visibleSlots.map((slot) => {
               const photoIndex = ((slot % len) + len) % len

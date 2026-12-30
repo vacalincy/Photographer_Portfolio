@@ -100,7 +100,7 @@ function PortfolioShell() {
 
   return (
     <div className="relative min-h-screen bg-canvas text-paper">
-      <AmbientBackdrop routeKey={activeSeriesId ?? 'home'} />
+      <AmbientBackdrop routeKey={activeSeriesId ?? 'home'} paused={lightbox.open} />
 
       <a
         href={`#${SECTION_IDS.projects}`}

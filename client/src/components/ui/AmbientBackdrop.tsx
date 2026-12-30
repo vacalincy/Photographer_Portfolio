@@ -3,6 +3,7 @@ import { useReducedMotion } from 'framer-motion'
 
 type AmbientBackdropProps = {
   routeKey: string
+  paused?: boolean
 }
 
 type AmbientZone = {
@@ -18,7 +19,7 @@ function smoothstep(t: number): number {
   return c * c * (3 - 2 * c)
 }
 
-export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
+export default function AmbientBackdrop({ routeKey, paused = false }: AmbientBackdropProps) {
   const reduced = Boolean(useReducedMotion())
   const [zones, setZones] = useState<AmbientZone[]>([])
   const layerRefs = useRef<Array<HTMLDivElement | null>>([])
@@ -217,7 +218,11 @@ export default function AmbientBackdrop({ routeKey }: AmbientBackdropProps) {
   }, [zones, reduced])
 
   return (
-    <div aria-hidden="true" className="amb-stack">
+    <div
+      aria-hidden="true"
+      className="amb-stack"
+      style={paused ? { display: 'none' } : undefined}
+    >
       {zones.map((zone, idx) => (
         <div
           key={zone.key}
